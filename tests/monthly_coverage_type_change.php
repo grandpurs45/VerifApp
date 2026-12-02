@@ -28,6 +28,7 @@ $db->exec("INSERT INTO type_vehicules VALUES (1,10,'VSAV'),(2,10,'VSSUAP'),(3,20
 $db->exec("INSERT INTO vehicules VALUES (1,10,'VSAV 75',1),(2,10,'VSAV 76',1),(3,20,'VSAV 99',3)");
 $db->exec("INSERT INTO postes VALUES (1,10,'Conducteur VSAV','C1',1),(2,10,'Equipier VSAV','E1',1),(3,10,'Chef VSAV','A1',1),(4,10,'Conducteur VSSUAP','C2',2),(5,10,'Equipier VSSUAP','E2',2),(6,10,'Chef VSSUAP','A2',2),(7,20,'Conducteur VSAV','C3',3),(8,10,'Conducteur FPT','C4',4),(9,10,'Equipier FPT','E4',4),(10,10,'Chef FPT','A4',4)");
 $db->exec('INSERT INTO controles VALUES (1,1,10,1),(2,1,10,2),(3,1,10,3),(4,2,10,1),(5,3,20,7)');
+$db->exec('ALTER TABLE controles ADD COLUMN actif INT NOT NULL DEFAULT 1');
 $nextId = 0;
 $insert = static function (int $day, int $hour, int $poste, int $guard, array $controls, string $status = 'conforme', int $vehicle = 1, int $caserne = 10) use ($db, &$nextId): void {
     $id = ++$nextId;

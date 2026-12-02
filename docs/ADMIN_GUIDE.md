@@ -157,6 +157,7 @@ Permissions critiques:
 - Le poste disparait des compteurs de postes courants, des selecteurs et de la configuration materiel. Il reste dans `Postes archives`, avec une action `Restaurer`.
 - L archivage s applique au poste du type pour toute la caserne. Il est refuse si du materiel, actif ou inactif, l utilise encore sur un quelconque engin. Une recherche sur un seul engin ne suffit pas a verifier cette absence.
 - Les references, libelles historiques et calculs de couverture sont conserves. Aucune fusion ni suppression automatique n est effectuee.
+- Pour les postes copies automatiquement (`P<type>_<poste source>`), la couverture utilise la filiation conservee dans le code avant les affectations actuelles du materiel. Cela evite qu un materiel deplace fasse disparaitre ou fusionner les creneaux d anciennes verifications. Les correspondances ambigues ne sont pas choisies arbitrairement.
 
 ### Graphique annuel de couverture
 

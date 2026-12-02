@@ -9,6 +9,11 @@ Le format suit Keep a Changelog et Semantic Versioning.
 ### Added
 - Rien pour le moment.
 
+## [1.10.3] - 2026-12-02
+
+### Fixed
+- Couverture des verifications: apres changement de type/archivage, la filiation des postes copies est prioritaire sur les affectations actuelles du materiel. Trois formulaires de trois postes en garde 12 h sont reconnus comme trois creneaux matin sur six, meme si du materiel a ete deplace entre postes depuis la saisie. Correction partagee par les vues mensuelle, annuelle et publique, sans reecriture de l historique ni nouvelle migration.
+
 ## [1.10.2] - 2026-12-02
 
 ### Fixed

@@ -111,6 +111,12 @@ Cette roadmap donne une direction produit. Les versions futures et leur contenu 
 - conservation des filtres historiques et des couvertures mensuelle/annuelle; migration 046
 - tests d isolation, de restauration, du rollback et du rendu mobile/desktop
 
+### v1.10.3
+- couverture historique resolue par la filiation des postes copies avant les affectations actuelles du materiel
+- conservation des trois creneaux lorsque trois postes sont verifies, meme apres deplacement de materiel entre postes
+- traitement des copies successives, gardes de 24 h et correspondances ambigues sans reecriture de l historique
+- tests mensuels/annuels, isolation des casernes et controle SQL strict MariaDB en lecture seule
+
 ## Prochain cycle
 
 ### v1.11 (previsionnel)

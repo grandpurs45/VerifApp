@@ -2,7 +2,7 @@
 
 Application web de verification materielle en caserne, orientee smartphone terrain et backoffice gestionnaire.
 
-Version courante: `v1.10.2` (voir fichier `VERSION`).
+Version courante: `v1.10.3` (voir fichier `VERSION`).
 
 ## Sommaire
 - Objectif
@@ -246,7 +246,7 @@ Comportement:
 - Reset admin dev:
   - `php scripts/reset-admin-dev.php`
 - Release PowerShell:
-  - `./scripts/release.ps1 -Version 1.10.2`
+  - `./scripts/release.ps1 -Version 1.10.3`
 - Packaging release:
   - `./scripts/package-release.ps1`
 
@@ -295,6 +295,12 @@ Comportement:
 - Tous les vehicules existants restent en mode `1 fois par jour` apres migration.
 - Depuis la fiche de chaque vehicule concerne, choisir `Matin et soir` pour exiger deux couvertures par poste.
 - Dans `Administration > Parametres notifications`, regler le seuil de rappel des anomalies connues.
+
+### Mise a niveau vers v1.10.3
+- Aucune nouvelle migration par rapport a v1.10.2. Les statistiques sont recalculees a la consultation, sans reecriture des verifications ni reenregistrement des engins.
+- Apres changement de type/archivage, la couverture utilise la filiation des postes copies avant les affectations actuelles du materiel; un materiel deplace ne doit pas fusionner ou faire disparaitre un ancien creneau.
+- Verifier la version `1.10.3`, puis recharger les vues mensuelle, annuelle et publique. Trois postes verifies le matin en garde 12 h couvrent trois creneaux sur six (50 %) pour un engin en mode matin/soir; les trois formulaires restent comptes separement.
+- Tests: `php tests/coverage_poste_lineage.php` et `php tests/monthly_coverage_type_change.php`.
 
 ### Mise a niveau vers v1.10.2
 - La migration `046_add_poste_archiving.sql` est requise; le script de mise a jour habituel l applique automatiquement.

@@ -776,6 +776,7 @@ final class VerificationRepository
                 DATE(coverage.date_heure) AS jour,
                 coverage.vehicule_id,
                 coverage.poste_id,
+                coverage.historical_poste_id,
                 COUNT(*) AS total_verifs,
                 SUM(CASE WHEN coverage.statut_global = \'conforme\' THEN 1 ELSE 0 END) AS conformes,
                 SUM(CASE WHEN coverage.statut_global = \'non_conforme\' THEN 1 ELSE 0 END) AS non_conformes,
@@ -790,7 +791,7 @@ final class VerificationRepository
                     THEN 1 ELSE 0
                 END) AS evening_covered
             FROM (
-                SELECT v.date_heure, v.vehicule_id, v.statut_global,
+                SELECT v.date_heure, v.vehicule_id, v.statut_global, v.poste_id AS historical_poste_id,
                     ' . $guardDurationSql . ' AS garde_duree_heures,
                     COALESCE((
                         SELECT CASE WHEN COUNT(DISTINCT current_poste.id) = 1 THEN MIN(current_poste.id) ELSE NULL END
@@ -807,14 +808,68 @@ final class VerificationRepository
                 FROM verifications v
                 WHERE ' . implode(' AND ', $where) . '
             ) coverage
-            GROUP BY DATE(coverage.date_heure), coverage.vehicule_id, coverage.poste_id
+            GROUP BY DATE(coverage.date_heure), coverage.vehicule_id, coverage.poste_id, coverage.historical_poste_id
             ORDER BY DATE(coverage.date_heure) ASC, coverage.vehicule_id ASC, coverage.poste_id ASC
         ';
 
         $statement = $connection->prepare($sql);
         $statement->execute($params);
 
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
+        return $this->resolveCoveragePostes($statement->fetchAll(PDO::FETCH_ASSOC), $caserneId);
+    }
+
+    private function resolveCoveragePostes(array $rows, ?int $caserneId): array
+    {
+        if ($rows === []) return [];
+        $db = Database::getConnection();
+        $hasArchive = (new PosteRepository())->hasArchiveSchema();
+        $query = $db->prepare('SELECT id, caserne_id, type_vehicule_id, code FROM postes' . ($caserneId !== null ? ' WHERE caserne_id = :caserne' : ''));
+        $query->execute($caserneId !== null ? ['caserne' => $caserneId] : []);
+        $postes = [];
+        foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $poste) $postes[(int) $poste['id']] = $poste;
+        $vehicleIds = array_values(array_unique(array_map('intval', array_column($rows, 'vehicule_id'))));
+        $params = []; $placeholders = [];
+        foreach ($vehicleIds as $index => $id) { $placeholders[] = ':vehicle'.$index; $params['vehicle'.$index] = $id; }
+        if ($caserneId !== null) $params['caserne'] = $caserneId;
+        $query = $db->prepare('SELECT DISTINCT v.id AS vehicule_id, p.id AS poste_id
+            FROM vehicules v INNER JOIN controles c ON c.vehicule_id = v.id AND c.caserne_id = v.caserne_id
+            INNER JOIN postes p ON p.id = c.poste_id AND p.caserne_id = v.caserne_id AND p.type_vehicule_id = v.type_vehicule_id
+            WHERE v.id IN ('.implode(',', $placeholders).') AND c.actif = 1'
+            . ($hasArchive ? ' AND p.archive = 0' : '')
+            . ($caserneId !== null ? ' AND v.caserne_id = :caserne' : ''));
+        $query->execute($params);
+        $current = []; $origins = [];
+        foreach ($query->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $vehicle = (int) $row['vehicule_id']; $target = (int) $row['poste_id'];
+            $current[$vehicle][$target] = true;
+            $origin = $postes[$target] ?? null; $visited = [];
+            // Generated P<type>_<source> codes retain the origin even after controls move.
+            while ($origin !== null && !isset($visited[(int) $origin['id']])
+                && preg_match('/^P'.(int) $origin['type_vehicule_id'].'_(\d+)(?:_\d+)?$/D', (string) $origin['code'], $match)) {
+                $visited[(int) $origin['id']] = true;
+                $parent = $postes[(int) $match[1]] ?? null;
+                if ($parent === null || (int) $parent['caserne_id'] !== (int) $origin['caserne_id']) break;
+                $origins[$vehicle][(int) $parent['id']][$target] = true;
+                $origin = $parent;
+            }
+        }
+        $resolved = [];
+        foreach ($rows as $row) {
+            $vehicle = (int) $row['vehicule_id']; $historical = (int) $row['historical_poste_id'];
+            $candidates = array_keys($origins[$vehicle][$historical] ?? []);
+            $target = isset($current[$vehicle][$historical]) ? $historical
+                : (count($candidates) === 1 ? $candidates[0] : (int) $row['poste_id']);
+            $key = $row['jour'].'|'.$vehicle.'|'.$target;
+            if (!isset($resolved[$key])) {
+                $resolved[$key] = ['jour'=>$row['jour'], 'vehicule_id'=>$vehicle, 'poste_id'=>$target,
+                    'total_verifs'=>0, 'conformes'=>0, 'non_conformes'=>0, 'morning_covered'=>0, 'evening_covered'=>0];
+            }
+            foreach (['total_verifs','conformes','non_conformes'] as $field) $resolved[$key][$field] += (int) $row[$field];
+            foreach (['morning_covered','evening_covered'] as $field) $resolved[$key][$field] = max($resolved[$key][$field], (int) $row[$field]);
+        }
+        $resolved = array_values($resolved);
+        usort($resolved, static fn(array $a, array $b): int => strcmp($a['jour'], $b['jour']) ?: ($a['vehicule_id'] <=> $b['vehicule_id']) ?: ($a['poste_id'] <=> $b['poste_id']));
+        return $resolved;
     }
 
     public function findLinesByVerificationId(int $verificationId, ?int $caserneId = null): array
