@@ -9,6 +9,11 @@ Le format suit Keep a Changelog et Semantic Versioning.
 ### Added
 - Rien pour le moment.
 
+## [1.10.1] - 2026-12-02
+
+### Fixed
+- Vehicules: le formulaire general reutilise le rattachement transactionnel des postes lors d un changement de type, au lieu de ne modifier que l engin. Reenregistrer un vehicule deja converti repare aussi les anciens rattachements du materiel, actif ou inactif, sans modifier les verifications historiques, les zones ni les QR codes.
+
 ## [1.10.0] - 2026-11-22
 
 ### Added

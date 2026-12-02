@@ -508,7 +508,7 @@ final class ManagerAssetController
 
         try {
             if ($id > 0) {
-                $vehicleRepository->update(
+                $saved = $vehicleRepository->update(
                     $id,
                     $name,
                     $typeVehiculeId,
@@ -517,6 +517,9 @@ final class ManagerAssetController
                     $verificationActive,
                     $verificationFrequency
                 );
+                if (!$saved) {
+                    $this->redirect('/index.php?controller=manager_assets&action=vehicles&error=vehicle_save_failed');
+                }
                 $this->redirect('/index.php?controller=manager_assets&action=vehicles&success=vehicle_updated');
             }
 

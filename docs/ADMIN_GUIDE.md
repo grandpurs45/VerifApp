@@ -147,6 +147,7 @@ Permissions critiques:
 - Dans la vue mensuelle, `Verifications enregistrees` compte les formulaires et `Creneaux attendus / jour` l objectif de couverture. Trois postes verifies en garde 24 h donnent 3 formulaires et 6 creneaux couverts sur 6.
 - Le `Taux de couverture` est distinct de la conformite du materiel: une verification non conforme couvre tout de meme son creneau.
 - Reordonner les zones d un meme niveau avec la poignee de glisser-deposer.
+- Apres changement de type, les postes du materiel sont reaffectes dans les deux formulaires de modification de l engin. Si un ancien changement a laisse des postes incorrects, ouvrir `Modifier le type et l indicatif` et enregistrer a nouveau le type actuel, sans refaire l inventaire. Les anciennes verifications conservent leurs postes historiques.
 
 ### Graphique annuel de couverture
 

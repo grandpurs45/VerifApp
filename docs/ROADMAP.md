@@ -98,6 +98,12 @@ Cette roadmap donne une direction produit. Les versions futures et leur contenu 
 - planning journalier, couverture et compteurs agreges d anomalies sans donnees individuelles
 - assets servis localement et tests d isolation caserne/vehicule et de gestion des liens
 
+### v1.10.1
+- rattachement des postes du materiel dans les deux formulaires de modification du vehicule
+- reparation des anciens rattachements en reenregistrant l identite actuelle de l engin
+- enregistrement transactionnel du type, du materiel et des reglages de verification
+- tests des materiels inactifs, du rollback et de la conservation de l historique et des QR
+
 ## Prochain cycle
 
 ### v1.11 (previsionnel)

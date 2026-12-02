@@ -2,7 +2,7 @@
 
 Application web de verification materielle en caserne, orientee smartphone terrain et backoffice gestionnaire.
 
-Version courante: `v1.10.0` (voir fichier `VERSION`).
+Version courante: `v1.10.1` (voir fichier `VERSION`).
 
 ## Sommaire
 - Objectif
@@ -246,7 +246,7 @@ Comportement:
 - Reset admin dev:
   - `php scripts/reset-admin-dev.php`
 - Release PowerShell:
-  - `./scripts/release.ps1 -Version 1.10.0`
+  - `./scripts/release.ps1 -Version 1.10.1`
 - Packaging release:
   - `./scripts/package-release.ps1`
 
@@ -295,6 +295,13 @@ Comportement:
 - Tous les vehicules existants restent en mode `1 fois par jour` apres migration.
 - Depuis la fiche de chaque vehicule concerne, choisir `Matin et soir` pour exiger deux couvertures par poste.
 - Dans `Administration > Parametres notifications`, regler le seuil de rappel des anomalies connues.
+
+### Mise a niveau vers v1.10.1
+- Aucune nouvelle migration par rapport a v1.10.0.
+- Le formulaire general de modification d un vehicule reaffecte aussi les postes de tout son materiel, actif ou inactif, lors d un changement de type.
+- Pour reparer un engin deja converti avec des anciens postes, ouvrir `Modifier le type et l indicatif` et reenregistrer le type et l indicatif actuels, sans reprendre les materiels un a un.
+- Les verifications historiques, les zones et les QR codes ne sont pas modifies. Les reglages de verification et les rattachements du materiel sont enregistres dans la meme transaction.
+- Verifier la version `1.10.1`, les postes du materiel dans la configuration et le formulaire terrain. Test: `php tests/vehicle_identity.php`.
 
 ### Mise a niveau vers v1.10.0
 - Aucune nouvelle migration par rapport a v1.9.4; utiliser le script de mise a jour habituel pour appliquer les migrations precedentes si necessaire.

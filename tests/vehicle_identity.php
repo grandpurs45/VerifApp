@@ -90,7 +90,38 @@ try {
     $count=(int)$db->query('SELECT COUNT(*) FROM postes')->fetchColumn();
     $check($repo->updateIdentity(20,'VSSUAP 008',4,10),'Repair was not idempotent');
     $check((int)$db->query('SELECT COUNT(*) FROM postes')->fetchColumn()===$count,'Repeated repair created duplicate postes');
-    echo "OK: rename, type-aware poste matching/copy, legacy repair, idempotence, caserne scope, rollback, history and QR preservation\n";
+    // The general vehicle form must remap materials too, not just its dedicated identity form.
+    $db->exec("INSERT INTO vehicules VALUES (30,10,'VSAV 030',1,1,1,'daily')");
+    $db->exec("INSERT INTO controles VALUES (300,10,30,10,1,1,'statut',NULL),(301,10,30,11,1,0,'curseur',50),(302,10,30,12,1,1,'mesure',20)");
+    $db->exec('INSERT INTO verifications VALUES (300,30,11)');
+    $before=$snapshot();
+    $check(!$repo->update(30,'VSR 030',3,false,10,false,'twice_daily'),'General update accepted a foreign type');
+    $check(!$repo->update(3,'VSSUAP 030',4,false,10,false,'daily'),'General update accepted a foreign vehicle');
+    $check($snapshot()===$before,'Rejected general update altered materials');
+    $db->exec("CREATE TRIGGER fail_settings BEFORE UPDATE OF actif ON vehicules WHEN NEW.id=30 BEGIN SELECT RAISE(ABORT,'simulated settings failure'); END");
+    try {
+        $repo->update(30,'VSSUAP 030',4,false,10,false,'twice_daily');
+        throw new RuntimeException('Expected general update failure');
+    } catch (PDOException) {
+        $check(!$db->inTransaction()&&$snapshot()===$before,'Settings failure did not roll back identity and materials');
+    }
+    $db->exec('DROP TRIGGER fail_settings');
+    $check($repo->update(30,'VSSUAP 030',4,false,10,false,'twice_daily'),'General type update failed');
+    $rows=$db->query('SELECT c.id,c.actif,c.type_saisie,c.seuil_min,p.nom,p.type_vehicule_id FROM controles c JOIN postes p ON p.id=c.poste_id WHERE c.vehicule_id=30 ORDER BY c.id')->fetchAll(PDO::FETCH_ASSOC);
+    $check(count($rows)===3,'General update lost materials');
+    foreach($rows as $row) $check((int)$row['type_vehicule_id']===4&&!str_contains($row['nom'],'VSAV'),'Inventory material retained its old role');
+    $check((int)$rows[1]['actif']===0&&$rows[1]['type_saisie']==='curseur'&&(int)$rows[1]['seuil_min']===50,'General update changed material configuration');
+    $vehicle=$db->query('SELECT * FROM vehicules WHERE id=30')->fetch(PDO::FETCH_ASSOC);
+    $check((int)$vehicle['actif']===0&&(int)$vehicle['verification_active']===0&&$vehicle['verification_frequency']==='twice_daily','Vehicle settings not saved');
+    $after=$snapshot();
+    foreach(['zones','verifications','app_settings'] as $table) $check($after[$table]===$before[$table],'General update changed history, zones or QR');
+    $check($db->query('SELECT poste_id FROM controles WHERE id=201')->fetchColumn()==20,'General update modified another vehicle');
+    $check($repo->update(21,'VSSUAP 009',4,true,10,true,'daily'),'General form legacy repair failed');
+    $check($db->query('SELECT poste_id FROM controles WHERE id=201')->fetchColumn()==14,'General form did not repair previously converted materials');
+    $count=(int)$db->query('SELECT COUNT(*) FROM postes')->fetchColumn();
+    $check($repo->update(21,'VSSUAP 009',4,true,10,true,'daily'),'General repair repeat failed');
+    $check((int)$db->query('SELECT COUNT(*) FROM postes')->fetchColumn()===$count,'General repair duplicated roles');
+    echo "OK: both vehicle forms remap materials, settings rollback, rename, legacy repair, idempotence, caserne scope, history and QR preservation\n";
 } finally {
     $property->setValue(null, $previous);
 }

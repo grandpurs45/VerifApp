@@ -180,34 +180,19 @@ final class VehicleRepository
         string $verificationFrequency = 'daily'
     ): bool
     {
-        $connection = Database::getConnection();
-        $verificationFrequency = $verificationFrequency === 'twice_daily' ? 'twice_daily' : 'daily';
-
-        $sql = '
-            UPDATE vehicules
-            SET nom = :nom,
-                type_vehicule_id = :type_vehicule_id,
-                actif = :actif,
-                verification_active = :verification_active,
-                verification_frequency = :verification_frequency
-            WHERE id = :id
-              AND caserne_id = :caserne_id
-        ';
-
-        $statement = $connection->prepare($sql);
-
-        return $statement->execute([
-            'id' => $id,
-            'caserne_id' => $caserneId,
-            'nom' => $name,
-            'type_vehicule_id' => $typeVehiculeId,
+        return $this->saveIdentity($id, $name, $typeVehiculeId, $caserneId, [
             'actif' => $active ? 1 : 0,
             'verification_active' => $verificationActive ? 1 : 0,
-            'verification_frequency' => $verificationFrequency,
+            'verification_frequency' => $verificationFrequency === 'twice_daily' ? 'twice_daily' : 'daily',
         ]);
     }
 
     public function updateIdentity(int $id, string $name, int $typeId, int $caserneId): bool
+    {
+        return $this->saveIdentity($id, $name, $typeId, $caserneId);
+    }
+
+    private function saveIdentity(int $id, string $name, int $typeId, int $caserneId, ?array $settings = null): bool
     {
         $db = Database::getConnection();
         $db->beginTransaction();
@@ -262,6 +247,10 @@ final class VehicleRepository
             }
             $update = $db->prepare('UPDATE vehicules SET nom = :nom, type_vehicule_id = :type WHERE id = :id AND caserne_id = :caserne');
             $update->execute(['nom' => $name, 'type' => $typeId, 'id' => $id, 'caserne' => $caserneId]);
+            if ($settings !== null) {
+                $updateSettings = $db->prepare('UPDATE vehicules SET actif = :actif, verification_active = :verification_active, verification_frequency = :verification_frequency WHERE id = :id AND caserne_id = :caserne');
+                $updateSettings->execute($settings + ['id' => $id, 'caserne' => $caserneId]);
+            }
             $db->commit();
             return true;
         } catch (\Throwable $error) {
