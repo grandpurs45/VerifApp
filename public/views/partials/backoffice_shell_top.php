@@ -46,7 +46,7 @@ if ($managerSessionTimeoutMinutes <= 0) {
 }
 $managerSessionTimeoutSeconds = max(60, $managerSessionTimeoutMinutes * 60);
 
-$configurationTypesActive = in_array((string) ($_GET['action'] ?? ''), ['types', 'type_detail', 'type_save', 'type_delete', 'poste_save', 'poste_delete'], true);
+$configurationTypesActive = in_array((string) ($_GET['action'] ?? ''), ['types', 'type_detail', 'type_save', 'type_delete', 'poste_save', 'poste_delete', 'poste_archive'], true);
 $configurationLinks = [
     ['label' => 'Types & postes', 'route' => '/index.php?controller=manager_assets&action=types', 'active' => $configurationTypesActive],
     ['label' => 'Vehicules & materiel', 'route' => '/index.php?controller=manager_assets&action=vehicles', 'active' => !$configurationTypesActive],

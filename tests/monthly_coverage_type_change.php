@@ -100,7 +100,15 @@ try {
     $check($stats->findAvailableCoverageYears(10,1)===[2026],'Vehicle filter ignored for years');
     $check($stats->findAvailableCoverageYears(20)===[2026,2024],'Available years leak another station');
     $check($stats->findAnnualDailyPosteStats(2025,10,1)===[],'Annual scope leaked another vehicle');
-    echo "OK: monthly coverage preserved across type changes and legacy repair, 12h/24h, deduplication, raw totals, history and caserne scope\n";
+    $coverageBeforeArchive=$read();
+    $historyBeforeArchive=$db->query('SELECT * FROM verifications ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+    $db->exec('ALTER TABLE postes ADD COLUMN archive INT NOT NULL DEFAULT 0');
+    $postes=new \App\Repositories\PosteRepository();
+    foreach([2,3,4,5,6,20] as $id) $check($postes->setArchived($id,10,true),'Historical role could not be archived');
+    $check($read()===$coverageBeforeArchive,'Monthly statistics changed after archiving old roles');
+    $check($stats->findAnnualDailyPosteStats(2026,10,1)===$coverageBeforeArchive,'Annual statistics changed after archiving old roles');
+    $check($db->query('SELECT * FROM verifications ORDER BY id')->fetchAll(PDO::FETCH_ASSOC)===$historyBeforeArchive,'Archiving rewrote historical verifications');
+    echo "OK: monthly/annual coverage preserved across type changes, legacy repair and archiving, 12h/24h, deduplication, raw totals, history and caserne scope\n";
 } finally {
     $property->setValue(null,$previous);
 }

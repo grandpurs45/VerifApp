@@ -290,7 +290,7 @@ final class VerificationController
 
         $history = $verificationRepository->findHistory($filters, $caserneId);
         $vehicles = $vehicleRepository->findAllActive($caserneId);
-        $postes = $posteRepository->findAll($caserneId);
+        $postes = $posteRepository->findAll($caserneId, true);
         $canDeleteVerifications = $this->isPlatformAdmin();
 
         require dirname(__DIR__, 2) . '/public/views/history.php';

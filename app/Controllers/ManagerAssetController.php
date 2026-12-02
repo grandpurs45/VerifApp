@@ -76,7 +76,8 @@ final class ManagerAssetController
             $this->redirect('/index.php?controller=manager_assets&action=types&error=invalid_type');
         }
 
-        $postes = $posteRepository->findByTypeIdDetailed($typeVehiculeId, $caserneId);
+        $postes = $posteRepository->findByTypeIdDetailed($typeVehiculeId, $caserneId, true);
+        $archivingAvailable = $posteRepository->hasArchiveSchema();
         $managerUser = $_SESSION['manager_user'] ?? null;
         $flash = [
             'success' => isset($_GET['success']) ? (string) $_GET['success'] : '',
@@ -856,6 +857,29 @@ final class ManagerAssetController
         }
     }
 
+    public function posteArchive(): void
+    {
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            $this->redirect('/index.php?controller=manager_assets&action=types');
+        }
+        $caserneId = $this->resolveManagerCaserneId();
+        $repository = new PosteRepository();
+        $poste = $caserneId !== null ? $repository->findById((int) ($_POST['id'] ?? 0), $caserneId) : null;
+        if ($poste === null) $this->redirect('/index.php?controller=manager_assets&action=types&error=invalid_poste');
+        $returnTypeId = (int) $poste['type_vehicule_id'];
+        if (!$repository->hasArchiveSchema()) $this->redirect($this->posteRedirectPath($returnTypeId, 'poste_archive_unavailable'));
+        $value = (string) ($_POST['archive'] ?? '');
+        if (!in_array($value, ['0', '1'], true)) $this->redirect($this->posteRedirectPath($returnTypeId, 'invalid_poste'));
+        try {
+            if (!$repository->setArchived((int) $poste['id'], $caserneId, $value === '1')) {
+                $this->redirect($this->posteRedirectPath($returnTypeId, 'poste_archive_in_use'));
+            }
+        } catch (Throwable) {
+            $this->redirect($this->posteRedirectPath($returnTypeId, 'poste_archive_failed'));
+        }
+        $this->redirect($this->posteRedirectPath($returnTypeId, '', $value === '1' ? 'poste_archived' : 'poste_restored'));
+    }
+
     public function controleSave(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -1152,7 +1176,8 @@ final class ManagerAssetController
             return false;
         }
 
-        return (int) $vehicle['type_vehicule_id'] === (int) $poste['type_vehicule_id'];
+        return (int) ($poste['archive'] ?? 0) === 0
+            && (int) $vehicle['type_vehicule_id'] === (int) $poste['type_vehicule_id'];
     }
 
     private function parseDecimalOrNull(string $raw): ?float

@@ -104,6 +104,13 @@ Cette roadmap donne une direction produit. Les versions futures et leur contenu 
 - enregistrement transactionnel du type, du materiel et des reglages de verification
 - tests des materiels inactifs, du rollback et de la conservation de l historique et des QR
 
+### v1.10.2
+- archivage reversible des anciens postes conserves par les verifications historiques
+- exclusion des postes archives des configurations et selecteurs courants
+- refus d archivage si du materiel, meme inactif ou sur un autre engin, utilise encore le poste
+- conservation des filtres historiques et des couvertures mensuelle/annuelle; migration 046
+- tests d isolation, de restauration, du rollback et du rendu mobile/desktop
+
 ## Prochain cycle
 
 ### v1.11 (previsionnel)

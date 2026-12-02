@@ -9,6 +9,12 @@ Le format suit Keep a Changelog et Semantic Versioning.
 ### Added
 - Rien pour le moment.
 
+## [1.10.2] - 2026-12-02
+
+### Fixed
+- Postes: archivage reversible des anciens postes conserves par l historique des verifications (migration 046). Les postes archives sont retires des listes de configuration courantes et des selecteurs, sans suppression ni reecriture de l historique. Archivage refuse si du materiel, meme inactif ou sur un autre engin, utilise encore le poste.
+- Changement de type: les correspondances reutilisent uniquement des postes cibles non archives. Les couvertures mensuelle et annuelle conservent les verifications liees aux anciens postes.
+
 ## [1.10.1] - 2026-12-02
 
 ### Fixed

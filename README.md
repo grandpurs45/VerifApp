@@ -2,7 +2,7 @@
 
 Application web de verification materielle en caserne, orientee smartphone terrain et backoffice gestionnaire.
 
-Version courante: `v1.10.1` (voir fichier `VERSION`).
+Version courante: `v1.10.2` (voir fichier `VERSION`).
 
 ## Sommaire
 - Objectif
@@ -246,7 +246,7 @@ Comportement:
 - Reset admin dev:
   - `php scripts/reset-admin-dev.php`
 - Release PowerShell:
-  - `./scripts/release.ps1 -Version 1.10.1`
+  - `./scripts/release.ps1 -Version 1.10.2`
 - Packaging release:
   - `./scripts/package-release.ps1`
 
@@ -295,6 +295,13 @@ Comportement:
 - Tous les vehicules existants restent en mode `1 fois par jour` apres migration.
 - Depuis la fiche de chaque vehicule concerne, choisir `Matin et soir` pour exiger deux couvertures par poste.
 - Dans `Administration > Parametres notifications`, regler le seuil de rappel des anomalies connues.
+
+### Mise a niveau vers v1.10.2
+- La migration `046_add_poste_archiving.sql` est requise; le script de mise a jour habituel l applique automatiquement.
+- Depuis `Verifications > Configuration > Types & postes`, ouvrir le type concerne et archiver les anciens postes sans materiel. Conserver les nouveaux postes qui portent le materiel, y compris ceux dont le code est genere automatiquement (ex: `P9_4`). Aucun poste n est archive automatiquement.
+- Les postes archives restent consultables et restaurables dans `Postes archives`. Les anciennes verifications et les calculs mensuels/annuels sont conserves; les filtres de l historique permettent toujours de retrouver les anciens postes.
+- L archivage s applique a tout le type dans la caserne et est refuse si du materiel, meme inactif ou sur un autre engin, utilise encore le poste.
+- Verifier la version `1.10.2`, l archivage/restauration, les selecteurs de materiel et la couverture mensuelle/annuelle. Tests: `php tests/poste_archiving.php` et `php tests/monthly_coverage_type_change.php`.
 
 ### Mise a niveau vers v1.10.1
 - Aucune nouvelle migration par rapport a v1.10.0.

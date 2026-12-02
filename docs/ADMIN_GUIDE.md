@@ -149,6 +149,15 @@ Permissions critiques:
 - Reordonner les zones d un meme niveau avec la poignee de glisser-deposer.
 - Apres changement de type, les postes du materiel sont reaffectes dans les deux formulaires de modification de l engin. Si un ancien changement a laisse des postes incorrects, ouvrir `Modifier le type et l indicatif` et enregistrer a nouveau le type actuel, sans refaire l inventaire. Les anciennes verifications conservent leurs postes historiques.
 
+### Anciens postes apres changement de type
+
+- Les codes tels que `P9_4` sont generes automatiquement lors de la copie d un poste vers un autre type. Ils ne signalent pas une duplication du materiel.
+- Un ancien poste peut ne plus porter de materiel tout en etant utilise par les verifications passees. Ne pas supprimer ces verifications pour supprimer le poste.
+- Apres application de la migration `046_add_poste_archiving.sql`, ouvrir `Verifications > Configuration > Types & postes`, puis le type concerne et cliquer sur `Archiver` pour chaque ancien poste sans materiel.
+- Le poste disparait des compteurs de postes courants, des selecteurs et de la configuration materiel. Il reste dans `Postes archives`, avec une action `Restaurer`.
+- L archivage s applique au poste du type pour toute la caserne. Il est refuse si du materiel, actif ou inactif, l utilise encore sur un quelconque engin. Une recherche sur un seul engin ne suffit pas a verifier cette absence.
+- Les references, libelles historiques et calculs de couverture sont conserves. Aucune fusion ni suppression automatique n est effectuee.
+
 ### Graphique annuel de couverture
 
 Depuis `Historique > Vue mensuelle`, ouvrir `Vue annuelle`, choisir l annee et le vehicule, puis appliquer le filtre.

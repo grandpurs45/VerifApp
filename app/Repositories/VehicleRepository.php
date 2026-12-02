@@ -211,15 +211,16 @@ final class VehicleRepository
             $source = $db->prepare('SELECT DISTINCT p.id, p.nom, p.code, p.type_vehicule_id, tv.nom AS type_nom FROM controles c INNER JOIN postes p ON p.id = c.poste_id INNER JOIN type_vehicules tv ON tv.id = p.type_vehicule_id AND tv.caserne_id = p.caserne_id WHERE c.vehicule_id = :vehicle AND c.caserne_id = :caserne AND p.caserne_id = :poste_caserne');
             $source->execute(['vehicle' => $id, 'caserne' => $caserneId, 'poste_caserne' => $caserneId]);
             $sourcePostes = $source->fetchAll(PDO::FETCH_ASSOC);
+            $activeTargetFilter = (new PosteRepository())->hasArchiveSchema() ? ' AND archive = 0' : '';
             if ($sourcePostes !== []) {
                 foreach ($sourcePostes as $poste) {
                     $targetName = $this->posteNameForType($db, $poste, (string) $targetTypeName, $caserneId);
                     if ((int) $poste['type_vehicule_id'] === $typeId && $targetName === $poste['nom']) continue;
-                    $target = $db->prepare('SELECT id FROM postes WHERE type_vehicule_id = :type AND caserne_id = :caserne AND nom = :nom ORDER BY id ASC');
+                    $target = $db->prepare('SELECT id FROM postes WHERE type_vehicule_id = :type AND caserne_id = :caserne AND nom = :nom' . $activeTargetFilter . ' ORDER BY id ASC');
                     $target->execute(['type' => $typeId, 'caserne' => $caserneId, 'nom' => $targetName]);
                     $targetId = $target->fetchColumn();
                     if ($targetId === false) {
-                        $candidates = $db->prepare('SELECT id, nom FROM postes WHERE type_vehicule_id = :type AND caserne_id = :caserne');
+                        $candidates = $db->prepare('SELECT id, nom FROM postes WHERE type_vehicule_id = :type AND caserne_id = :caserne' . $activeTargetFilter);
                         $candidates->execute(['type' => $typeId, 'caserne' => $caserneId]);
                         $role = $this->posteRoleName($targetName, (string) $targetTypeName);
                         $matches = array_values(array_filter($candidates->fetchAll(PDO::FETCH_ASSOC), fn (array $candidate): bool => $this->posteRoleName($candidate['nom'], (string) $targetTypeName) === $role));

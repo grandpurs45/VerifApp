@@ -302,6 +302,7 @@ $managerRoutes = [
     'manager_assets/zone_delete',
     'manager_assets/poste_save',
     'manager_assets/poste_delete',
+    'manager_assets/poste_archive',
     'manager_assets/controle_save',
     'manager_assets/controle_delete',
     'manager_pharmacy/index',
@@ -445,6 +446,7 @@ $managerRoutePermissions = [
     'manager_assets/zone_delete' => 'assets.manage',
     'manager_assets/poste_save' => 'assets.manage',
     'manager_assets/poste_delete' => 'assets.manage',
+    'manager_assets/poste_archive' => 'assets.manage',
     'manager_assets/controle_save' => 'assets.manage',
     'manager_assets/controle_delete' => 'assets.manage',
     'manager_pharmacy/index' => 'pharmacy.manage',
@@ -863,6 +865,11 @@ if ($controllerName !== null) {
     if ($controllerName === 'manager_assets' && $action === 'poste_save') {
         $controller = new ManagerAssetController();
         $controller->posteSave();
+        return;
+    }
+
+    if ($controllerName === 'manager_assets' && $action === 'poste_archive') {
+        (new ManagerAssetController())->posteArchive();
         return;
     }
 

@@ -6,13 +6,18 @@ $successMap = [
     'poste_created' => 'Poste cree.',
     'poste_updated' => 'Poste modifie.',
     'poste_deleted' => 'Poste supprime.',
+    'poste_archived' => 'Poste archive. Les verifications passees sont conservees.',
+    'poste_restored' => 'Poste restaure.',
 ];
 
 $errorMap = [
     'invalid_poste' => 'Donnees poste invalides.',
     'poste_save_failed' => 'Impossible d enregistrer le poste.',
     'poste_delete_failed' => 'Suppression poste impossible (contraintes).',
-    'poste_in_use' => 'Suppression impossible: ce poste est deja utilise par du materiel ou des verifications.',
+    'poste_in_use' => 'Ce poste est conserve par du materiel ou des verifications passees. S il ne porte plus de materiel, utilise Archiver plutot que Supprimer.',
+    'poste_archive_in_use' => 'Archivage refuse: du materiel utilise encore ce poste, eventuellement inactif ou sur un autre engin de ce type.',
+    'poste_archive_failed' => 'Impossible de modifier l archivage du poste.',
+    'poste_archive_unavailable' => 'Appliquer la migration 046 pour activer l archivage des postes.',
 ];
 
 $successMessage = $flash['success'] !== '' ? ($successMap[$flash['success']] ?? 'Operation terminee.') : null;
@@ -20,6 +25,8 @@ $errorMessage = $flash['error'] !== '' ? ($errorMap[$flash['error']] ?? 'Une err
 
 $typeName = (string) ($typeVehicule['nom'] ?? '');
 $typeId = (int) ($typeVehicule['id'] ?? 0);
+$archivedPostes = array_values(array_filter($postes, static fn(array $poste): bool => (int) ($poste['archive'] ?? 0) === 1));
+$postes = array_values(array_filter($postes, static fn(array $poste): bool => (int) ($poste['archive'] ?? 0) === 0));
 
 $pageTitle = 'Type d engin - VerifApp';
 $pageHeading = 'Type d engin : ' . $typeName;
@@ -37,9 +44,9 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
 <?php endif; ?>
 
 <section class="bg-white rounded-2xl shadow p-4 md:p-6">
-    <div class="flex items-center justify-between gap-3 mb-4">
+    <div class="flex flex-col items-stretch justify-between gap-3 mb-4 md:flex-row md:items-center">
         <div class="flex items-center gap-2">
-            <a href="/index.php?controller=manager_assets&action=types" class="rounded-xl border border-slate-300 bg-slate-100 text-slate-900 px-3 py-2 text-sm font-semibold">
+            <a href="/index.php?controller=manager_assets&action=types" class="shrink-0 rounded-xl border border-slate-300 bg-slate-100 text-slate-900 px-3 py-2 text-sm font-semibold">
                 Retour types
             </a>
             <h2 class="text-xl font-semibold">Postes du type <?= htmlspecialchars($typeName, ENT_QUOTES, 'UTF-8') ?></h2>
@@ -72,7 +79,7 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
                 <input type="hidden" name="id" value="<?= (int) $poste['id'] ?>">
                 <input type="hidden" name="type_vehicule_id" value="<?= $typeId ?>">
                 <input type="hidden" name="return_type_id" value="<?= $typeId ?>">
-                <input type="text" name="nom" value="<?= htmlspecialchars($poste['nom'], ENT_QUOTES, 'UTF-8') ?>" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm md:col-span-5">
+                <input type="text" name="nom" value="<?= htmlspecialchars($poste['nom'], ENT_QUOTES, 'UTF-8') ?>" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm md:col-span-4">
                 <input
                     type="text"
                     name="code"
@@ -81,14 +88,30 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
                     maxlength="10"
                     pattern="[A-Z0-9_-]{1,10}"
                     title="10 caracteres max, sans espaces, en majuscules"
-                    class="rounded-xl border border-slate-300 px-3 py-2 text-sm md:col-span-3 uppercase"
+                    class="rounded-xl border border-slate-300 px-3 py-2 text-sm md:col-span-2 uppercase"
                     style="text-transform: uppercase;"
                 >
                 <button type="submit" data-loading-label="Maj..." class="rounded-xl bg-slate-900 text-white px-3 py-2 text-sm md:col-span-2 w-full">Modifier</button>
-                <button formaction="/index.php?controller=manager_assets&action=poste_delete" type="submit" data-confirm="Supprimer ce poste ?" data-loading-label="Suppression..." class="rounded-xl bg-red-600 text-white px-3 py-2 text-sm md:col-span-2 w-full">Supprimer</button>
+                <button formaction="/index.php?controller=manager_assets&action=poste_archive" type="submit" name="archive" value="1" formnovalidate <?= empty($archivingAvailable) ? 'disabled' : '' ?> data-confirm="Archiver ce poste ? Les verifications passees seront conservees." data-loading-label="Archivage..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm md:col-span-2 w-full disabled:opacity-40">Archiver</button>
+                <button formaction="/index.php?controller=manager_assets&action=poste_delete" type="submit" formnovalidate data-confirm="Supprimer ce poste ?" data-loading-label="Suppression..." class="rounded-xl bg-red-600 text-white px-3 py-2 text-sm md:col-span-2 w-full">Supprimer</button>
             </form>
         <?php endforeach; ?>
     </div>
+    <?php if ($archivedPostes !== []): ?>
+        <details class="mt-6 border-t border-slate-200 pt-4">
+            <summary class="cursor-pointer text-sm font-semibold text-slate-600">Postes archives (<?= count($archivedPostes) ?>)</summary>
+            <div class="mt-3 divide-y divide-slate-100">
+                <?php foreach ($archivedPostes as $poste): ?>
+                    <form method="post" action="/index.php?controller=manager_assets&action=poste_archive" class="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <input type="hidden" name="id" value="<?= (int) $poste['id'] ?>">
+                        <input type="hidden" name="archive" value="0">
+                        <div class="min-w-0 break-words"><span class="font-semibold"><?= htmlspecialchars($poste['nom'], ENT_QUOTES, 'UTF-8') ?></span><span class="ml-2 text-xs text-slate-500"><?= htmlspecialchars($poste['code'], ENT_QUOTES, 'UTF-8') ?></span></div>
+                        <button type="submit" data-loading-label="Restauration..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm">Restaurer</button>
+                    </form>
+                <?php endforeach; ?>
+            </div>
+        </details>
+    <?php endif; ?>
 </section>
 
 <script>
@@ -149,7 +172,8 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
                 if (loadingLabel !== '') {
                     submitter.textContent = loadingLabel;
                 }
-                submitter.disabled = true;
+                // Keep the submitter's name/value in the POST payload (archive/restore).
+                setTimeout(function () { submitter.disabled = true; }, 0);
                 submitter.classList.add('opacity-60', 'cursor-not-allowed');
             });
         });
