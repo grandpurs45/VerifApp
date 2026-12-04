@@ -247,6 +247,9 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
                                 <?php if ($managerUserId > 0 && $assigneeId <= 0 && $statusKey !== 'resolue'): ?>
                                     <button type="submit" name="assign_to_me" value="1" class="rounded-lg bg-sky-700 px-4 py-2 text-sm font-semibold text-white">Me l'assigner</button>
                                 <?php endif; ?>
+                                <?php if ($managerUserId > 0 && $statusKey !== 'resolue'): ?>
+                                    <button type="submit" name="assign_and_resolve" value="1" title="Me l'assigner et la marquer comme r&eacute;solue" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Assigner et r&eacute;soudre</button>
+                                <?php endif; ?>
                             </div>
                         </form>
                     </div>

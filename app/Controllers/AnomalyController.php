@@ -61,9 +61,18 @@ final class AnomalyController
         $comment = trim((string) ($_POST['commentaire'] ?? ''));
         $assigneeRaw = (string) ($_POST['assigne_a'] ?? '');
         $assignToMe = isset($_POST['assign_to_me']) && (string) $_POST['assign_to_me'] === '1';
+        $assignAndResolve = isset($_POST['assign_and_resolve']) && (string) $_POST['assign_and_resolve'] === '1';
         $managerUser = $_SESSION['manager_user'] ?? null;
         $caserneId = $this->resolveManagerCaserneId();
         $returnQuery = trim((string) ($_POST['return_query'] ?? ''));
+
+        if ($assignAndResolve) {
+            if ($caserneId === null || (int) ($managerUser['id'] ?? 0) <= 0) {
+                $this->redirect('/index.php?controller=anomalies&action=index&error=invalid_assignee');
+            }
+            $assignToMe = true;
+            $status = 'resolue';
+        }
 
         $allowedStatuses = ['ouverte', 'en_cours', 'resolue', 'cloturee'];
         $allowedPriorities = ['basse', 'moyenne', 'haute', 'critique'];
@@ -102,6 +111,9 @@ final class AnomalyController
         }
 
         $anomalyRepository = new AnomalyRepository();
+        if ($assignAndResolve && $anomalyRepository->findAll(['id' => $anomalyId], $caserneId) === []) {
+            $this->redirect('/index.php?controller=anomalies&action=index&error=invalid');
+        }
         $updated = $anomalyRepository->updateStatus(
             $anomalyId,
             $status,

@@ -2,7 +2,7 @@
 
 Application web de verification materielle en caserne, orientee smartphone terrain et backoffice gestionnaire.
 
-Version courante: `v1.10.3` (voir fichier `VERSION`).
+Version courante: `v1.10.4` (voir fichier `VERSION`).
 
 ## Sommaire
 - Objectif
@@ -246,7 +246,7 @@ Comportement:
 - Reset admin dev:
   - `php scripts/reset-admin-dev.php`
 - Release PowerShell:
-  - `./scripts/release.ps1 -Version 1.10.3`
+  - `./scripts/release.ps1 -Version 1.10.4`
 - Packaging release:
   - `./scripts/package-release.ps1`
 
@@ -295,6 +295,13 @@ Comportement:
 - Tous les vehicules existants restent en mode `1 fois par jour` apres migration.
 - Depuis la fiche de chaque vehicule concerne, choisir `Matin et soir` pour exiger deux couvertures par poste.
 - Dans `Administration > Parametres notifications`, regler le seuil de rappel des anomalies connues.
+
+### Mise a niveau vers v1.10.4
+- Aucune nouvelle migration par rapport a v1.10.3.
+- Dans les anomalies actives, ouvrir `Historique et traitement`, puis utiliser `Assigner et resoudre` pour s affecter l anomalie et la resoudre en un seul enregistrement.
+- Le raccourci conserve la priorite et le commentaire saisis et envoie la notification de suivi habituelle. Il remplace le responsable selectionne par l utilisateur connecte.
+- Verifier la version `1.10.4`, l affectation a l utilisateur connecte, le statut resolu et le commentaire conserve. Les boutons Enregistrer et Me l assigner restent disponibles.
+- Test: `php tests/anomaly_quick_resolve.php` (sans envoi de mail reel).
 
 ### Mise a niveau vers v1.10.3
 - Aucune nouvelle migration par rapport a v1.10.2. Les statistiques sont recalculees a la consultation, sans reecriture des verifications ni reenregistrement des engins.

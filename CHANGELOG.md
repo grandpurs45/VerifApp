@@ -9,6 +9,11 @@ Le format suit Keep a Changelog et Semantic Versioning.
 ### Added
 - Rien pour le moment.
 
+## [1.10.4] - 2026-12-04
+
+### Changed
+- Anomalies: bouton Assigner et resoudre dans le traitement des anomalies actives, pour les assigner a l utilisateur connecte et les resoudre en un seul enregistrement. Priorite et commentaire saisis conserves, notification de suivi habituelle.
+
 ## [1.10.3] - 2026-12-02
 
 ### Fixed

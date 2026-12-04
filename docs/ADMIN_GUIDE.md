@@ -134,6 +134,7 @@ Permissions critiques:
 - Une anomalie active identique n est pas dupliquee: une occurrence terrain est ajoutee.
 - Apres resolution, une nouvelle non-conformite peut creer une nouvelle anomalie.
 - Les emails d anomalies indiquent l engin, le poste, le declarant et les controles NOK.
+- Dans `Historique et traitement`, `Assigner et resoudre` affecte l anomalie a l utilisateur connecte et la passe en resolue en une seule action, avec la priorite et le commentaire du formulaire. Si un autre responsable etait selectionne, ce raccourci le remplace par l utilisateur connecte. La notification de suivi habituelle est envoyee.
 - Regler le seuil de rappel dans `Administration > Parametres notifications`.
 - Le premier signalement envoie un mail immediat. Une anomalie connue envoie ensuite un rappel lorsque son compteur atteint un multiple du seuil.
 

@@ -117,6 +117,12 @@ Cette roadmap donne une direction produit. Les versions futures et leur contenu 
 - traitement des copies successives, gardes de 24 h et correspondances ambigues sans reecriture de l historique
 - tests mensuels/annuels, isolation des casernes et controle SQL strict MariaDB en lecture seule
 
+### v1.10.4
+- action Assigner et resoudre sur les anomalies actives
+- affectation a l utilisateur connecte et resolution en un seul enregistrement
+- conservation de la priorite, du commentaire et de la notification de suivi
+- tests des droits d affectation, de l isolation caserne et des actions existantes; rendu mobile/desktop verifie
+
 ## Prochain cycle
 
 ### v1.11 (previsionnel)
