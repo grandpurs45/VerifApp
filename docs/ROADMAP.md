@@ -123,6 +123,13 @@ Cette roadmap donne une direction produit. Les versions futures et leur contenu 
 - conservation de la priorite, du commentaire et de la notification de suivi
 - tests des droits d affectation, de l isolation caserne et des actions existantes; rendu mobile/desktop verifie
 
+### v1.10.5
+- historique durable des traitements d anomalies avec auteur, horodatage a la seconde et changements effectues
+- auteur de resolution distinct du responsable et du dernier editeur du commentaire
+- conservation des reouvertures et anciennes resolutions, noms figes meme apres suppression du compte
+- ecriture transactionnelle du traitement et du journal; migration 047
+- tests du rollback, des traitements sans changement, de l isolation caserne et des anciens auteurs inconnus
+
 ## Prochain cycle
 
 ### v1.11 (previsionnel)

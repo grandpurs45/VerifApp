@@ -47,9 +47,9 @@ foreach ($anomalies as $summaryAnomaly) {
     }
     $summary['reports'] += max(1, (int) ($summaryAnomaly['occurrence_count'] ?? 1));
 }
-$formatDate = static function (?string $value): string {
+$formatDate = static function (?string $value, bool $seconds = false): string {
     $timestamp = $value !== null ? strtotime($value) : false;
-    return $timestamp !== false ? date('d/m/Y H:i', $timestamp) : '-';
+    return $timestamp !== false ? date($seconds ? 'd/m/Y H:i:s' : 'd/m/Y H:i', $timestamp) : '-';
 };
 
 $pageTitle = 'Anomalies - VerifApp';
@@ -60,6 +60,13 @@ $pageBackLabel = 'Retour dashboard';
 
 require __DIR__ . '/partials/backoffice_shell_top.php';
 ?>
+
+<?php if (($treatmentHistoryAvailable ?? true) === false): ?>
+    <p role="alert" class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Historique de traitement indisponible : appliquer la migration 047 avant de modifier les anomalies.</p>
+<?php endif; ?>
+<?php if (isset($_GET['error'])): ?>
+    <p role="alert" class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">Le traitement n a pas pu etre enregistre. Verifie les donnees, tes droits et les migrations, puis reessaie.</p>
+<?php endif; ?>
 
 <?php if (isset($_GET['updated']) && $_GET['updated'] === '1'): ?>
     <section class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">Anomalie mise a jour.</section>
@@ -151,6 +158,12 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
             <?php
             $statusKey = (string) ($anomaly['statut'] ?? '');
             $statusKey = $statusKey === 'cloturee' ? 'resolue' : $statusKey;
+            $treatments = $treatmentsByAnomaly[(int) $anomaly['id']] ?? [];
+            $lastResolution = null;
+            foreach ($treatments as $treatment) {
+                if (in_array($treatment['new_status'], ['resolue','cloturee'], true)
+                    && !in_array($treatment['old_status'], ['resolue','cloturee'], true)) { $lastResolution = $treatment; break; }
+            }
             $priorityKey = (string) ($anomaly['priorite'] ?? '');
             $assigneeId = (int) ($anomaly['assigne_a'] ?? 0);
             $occurrenceCount = max(1, (int) ($anomaly['occurrence_count'] ?? 1));
@@ -181,6 +194,10 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
                     <div class="flex flex-wrap gap-2 md:col-span-2 md:justify-end">
                         <span class="rounded-md border px-2 py-1 text-xs font-bold <?= $statusClasses[$statusKey] ?? 'border-slate-300 bg-slate-50 text-slate-700' ?>"><?= htmlspecialchars($statusLabels[$statusKey] ?? ucfirst($statusKey), ENT_QUOTES, 'UTF-8') ?></span>
                         <span class="rounded-md px-2 py-1 text-xs font-bold <?= $priorityClasses[$priorityKey] ?? 'bg-slate-100 text-slate-700' ?>"><?= htmlspecialchars($priorityLabels[$priorityKey] ?? ucfirst($priorityKey), ENT_QUOTES, 'UTF-8') ?></span>
+                        <?php if ($statusKey === 'resolue'): ?>
+                            <p class="w-full text-xs leading-relaxed text-slate-600">Resolue le <?= htmlspecialchars($formatDate($lastResolution['created_at'] ?? ($anomaly['date_resolution'] ?? null), true), ENT_QUOTES, 'UTF-8') ?><br>
+                                <?= $lastResolution !== null ? 'par '.htmlspecialchars($lastResolution['actor_name'], ENT_QUOTES, 'UTF-8') : 'Auteur non enregistre' ?></p>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -206,6 +223,25 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
                                             <?php if (trim((string) ($occurrence['commentaire'] ?? '')) !== ''): ?>
                                                 <p class="mt-1 border-l-2 border-slate-300 pl-2 text-sm text-slate-700"><?= htmlspecialchars((string) $occurrence['commentaire'], ENT_QUOTES, 'UTF-8') ?></p>
                                             <?php endif; ?>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ol>
+                            <?php endif; ?>
+                            <h3 class="mt-6 border-t border-slate-200 pt-4 font-bold text-slate-900">Historique de traitement</h3>
+                            <p class="mt-1 text-xs text-slate-500"><?= htmlspecialchars(date_default_timezone_get(), ENT_QUOTES, 'UTF-8') ?></p>
+                            <?php if ($treatments === []): ?>
+                                <p class="mt-3 text-sm text-slate-500">Aucun traitement journalise. Les auteurs des anciennes resolutions ne sont pas connus.</p>
+                            <?php else: ?>
+                                <ol class="mt-3 divide-y divide-slate-200">
+                                    <?php foreach ($treatments as $treatment): ?>
+                                        <?php $oldStatus = $treatment['old_status'] === 'cloturee' ? 'resolue' : $treatment['old_status']; $newStatus = $treatment['new_status'] === 'cloturee' ? 'resolue' : $treatment['new_status']; ?>
+                                        <li class="py-3 text-sm">
+                                            <p class="font-bold text-slate-900"><?= htmlspecialchars($treatment['actor_name'], ENT_QUOTES, 'UTF-8') ?></p>
+                                            <time class="text-xs text-slate-500"><?= htmlspecialchars($formatDate($treatment['created_at'], true), ENT_QUOTES, 'UTF-8') ?></time>
+                                            <p class="mt-1 text-slate-700"><?php if ($oldStatus === $newStatus): ?>Traitement mis a jour &middot; <?= htmlspecialchars($statusLabels[$newStatus] ?? $newStatus, ENT_QUOTES, 'UTF-8') ?><?php else: ?><?= htmlspecialchars($statusLabels[$oldStatus] ?? $oldStatus, ENT_QUOTES, 'UTF-8') ?> &rarr; <?= htmlspecialchars($statusLabels[$newStatus] ?? $newStatus, ENT_QUOTES, 'UTF-8') ?><?php endif; ?></p>
+                                            <?php if ($treatment['old_priority'] !== $treatment['new_priority']): ?><p class="mt-1 text-xs text-slate-600">Priorite : <?= htmlspecialchars($priorityLabels[$treatment['old_priority']] ?? $treatment['old_priority'], ENT_QUOTES, 'UTF-8') ?> &rarr; <?= htmlspecialchars($priorityLabels[$treatment['new_priority']] ?? $treatment['new_priority'], ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
+                                            <?php if ($treatment['old_assignee_id'] !== $treatment['new_assignee_id']): ?><p class="mt-1 text-xs text-slate-600">Responsable : <?= htmlspecialchars($treatment['new_assignee_name'] ?? 'Non assigne', ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
+                                            <?php if (trim((string) $treatment['commentaire']) !== ''): ?><p class="mt-2 whitespace-pre-wrap border-l-2 border-slate-300 pl-2 text-slate-700"><?= htmlspecialchars($treatment['commentaire'], ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
                                         </li>
                                     <?php endforeach; ?>
                                 </ol>

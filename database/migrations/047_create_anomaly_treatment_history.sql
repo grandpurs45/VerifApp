@@ -1,0 +1,20 @@
+CREATE TABLE anomaly_treatment_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    anomalie_id INT NOT NULL,
+    caserne_id INT NOT NULL,
+    actor_user_id INT NULL,
+    actor_name VARCHAR(255) NOT NULL,
+    old_status VARCHAR(20) NOT NULL,
+    new_status VARCHAR(20) NOT NULL,
+    old_priority VARCHAR(20) NOT NULL,
+    new_priority VARCHAR(20) NOT NULL,
+    old_assignee_id INT NULL,
+    new_assignee_id INT NULL,
+    new_assignee_name VARCHAR(255) NULL,
+    commentaire TEXT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_anomaly_treatment_date (anomalie_id, created_at, id),
+    INDEX idx_anomaly_treatment_caserne (caserne_id),
+    CONSTRAINT fk_anomaly_treatment_anomaly FOREIGN KEY (anomalie_id) REFERENCES anomalies(id) ON DELETE CASCADE,
+    CONSTRAINT fk_anomaly_treatment_actor FOREIGN KEY (actor_user_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -13,6 +13,7 @@ final class AnomalyRepository
     private ?bool $tableExists = null;
     private ?bool $assigneeColumnExists = null;
     private ?bool $occurrencesTableExists = null;
+    private ?bool $treatmentHistoryTableExists = null;
 
     public function isAvailable(): bool
     {
@@ -181,69 +182,84 @@ final class AnomalyRepository
         return $grouped;
     }
 
-    public function updateStatus(int $anomalyId, string $status, string $priority, ?string $comment, ?int $assigneeId, ?int $caserneId = null): bool
+    public function isTreatmentHistoryAvailable(): bool
     {
-        if (!$this->hasTable()) {
-            return false;
+        if ($this->treatmentHistoryTableExists !== null) return $this->treatmentHistoryTableExists;
+        $db = Database::getConnection();
+        if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+            return $this->treatmentHistoryTableExists = $db->query("SELECT 1 FROM sqlite_master WHERE type='table' AND name='anomaly_treatment_history'")->fetchColumn() !== false;
         }
+        return $this->treatmentHistoryTableExists = $db->query("SHOW TABLES LIKE 'anomaly_treatment_history'")->fetchColumn() !== false;
+    }
 
-        $connection = Database::getConnection();
-        $isResolvedStatus = in_array($status, ['resolue', 'cloturee'], true);
+    public function findTreatmentHistoryByAnomalyIds(array $ids, int $caserneId): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn(int $id): bool => $id > 0)));
+        if ($caserneId <= 0 || $ids === [] || !$this->isTreatmentHistoryAvailable()) return [];
+        $params = ['caserne' => $caserneId, 'verification_caserne' => $caserneId]; $placeholders = [];
+        foreach ($ids as $index => $id) { $placeholders[] = ':id'.$index; $params['id'.$index] = $id; }
+        $statement = Database::getConnection()->prepare('SELECT h.* FROM anomaly_treatment_history h
+            INNER JOIN anomalies a ON a.id = h.anomalie_id
+            INNER JOIN verification_lignes vl ON vl.id = a.verification_ligne_id
+            INNER JOIN verifications v ON v.id = vl.verification_id
+            WHERE h.caserne_id = :caserne AND v.caserne_id = :verification_caserne
+                AND h.anomalie_id IN ('.implode(',', $placeholders).')
+            ORDER BY h.created_at DESC, h.id DESC');
+        $statement->execute($params); $grouped = [];
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) $grouped[(int) $row['anomalie_id']][] = $row;
+        return $grouped;
+    }
 
-        if ($this->hasAssigneeColumn()) {
-            $sql = '
-                UPDATE anomalies a
+    public function updateStatus(int $anomalyId, string $status, string $priority, ?string $comment, ?int $assigneeId, ?int $caserneId = null, ?int $actorId = null, string $actorName = ''): bool
+    {
+        if (!$this->hasTable() || ($caserneId ?? 0) <= 0 || ($actorId ?? 0) <= 0 || !$this->isTreatmentHistoryAvailable()) return false;
+        $db = Database::getConnection();
+        $hasAssignee = $this->hasAssigneeColumn();
+        $db->beginTransaction();
+        try {
+            $lock = $db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '';
+            $query = $db->prepare('SELECT a.* FROM anomalies a
                 INNER JOIN verification_lignes vl ON vl.id = a.verification_ligne_id
                 INNER JOIN verifications v ON v.id = vl.verification_id
-                SET
-                    a.statut = :statut,
-                    a.priorite = :priorite,
-                    a.assigne_a = :assigne_a,
-                    a.commentaire = :commentaire,
-                    a.date_resolution = CASE
-                        WHEN :is_resolved = 1 THEN COALESCE(a.date_resolution, NOW())
-                        ELSE NULL
-                    END
-                WHERE a.id = :id
-                  ' . ($caserneId !== null ? 'AND v.caserne_id = :caserne_id' : '') . '
-            ';
-        } else {
-            $sql = '
-                UPDATE anomalies a
-                INNER JOIN verification_lignes vl ON vl.id = a.verification_ligne_id
-                INNER JOIN verifications v ON v.id = vl.verification_id
-                SET
-                    a.statut = :statut,
-                    a.priorite = :priorite,
-                    a.commentaire = :commentaire,
-                    a.date_resolution = CASE
-                        WHEN :is_resolved = 1 THEN COALESCE(a.date_resolution, NOW())
-                        ELSE NULL
-                    END
-                WHERE a.id = :id
-                  ' . ($caserneId !== null ? 'AND v.caserne_id = :caserne_id' : '') . '
-            ';
+                WHERE a.id = :id AND v.caserne_id = :caserne'.$lock);
+            $query->execute(['id'=>$anomalyId, 'caserne'=>$caserneId]);
+            $before = $query->fetch(PDO::FETCH_ASSOC);
+            if ($before === false) { $db->rollBack(); return false; }
+            $isResolved = in_array($status, ['resolue', 'cloturee'], true);
+            $assigneeId = $hasAssignee && ($assigneeId ?? 0) > 0 ? $assigneeId : null;
+            $oldAssignee = (int) ($before['assigne_a'] ?? 0) ?: null;
+            $changed = $before['statut'] !== $status || $before['priorite'] !== $priority
+                || ($before['commentaire'] ?? null) !== $comment || $oldAssignee !== $assigneeId;
+            if (!$changed) { $db->commit(); return true; }
+            $recordedAt = (string) $db->query('SELECT NOW()')->fetchColumn();
+            $params = ['id'=>$anomalyId, 'status'=>$status, 'priority'=>$priority, 'comment'=>$comment];
+            if ($isResolved) $params['resolved_at'] = $recordedAt;
+            if ($hasAssignee) $params['assignee'] = $assigneeId;
+            $update = $db->prepare('UPDATE anomalies SET statut = :status, priorite = :priority, commentaire = :comment,
+                date_resolution = '.($isResolved ? 'COALESCE(date_resolution, :resolved_at)' : 'NULL')
+                .($hasAssignee ? ', assigne_a = :assignee' : '').' WHERE id = :id');
+            $update->execute($params);
+            $assigneeName = null;
+            if ($assigneeId !== null) {
+                $query = $db->prepare('SELECT COALESCE(nom, email) FROM utilisateurs WHERE id = :id');
+                $query->execute(['id'=>$assigneeId]); $assigneeName = $query->fetchColumn() ?: null;
+            }
+            // Write the audit entry in the same transaction as the treatment.
+            $audit = $db->prepare('INSERT INTO anomaly_treatment_history
+                (anomalie_id, caserne_id, actor_user_id, actor_name, old_status, new_status, old_priority, new_priority,
+                    old_assignee_id, new_assignee_id, new_assignee_name, commentaire, created_at)
+                VALUES (:anomaly, :caserne, :actor, :actor_name, :old_status, :new_status, :old_priority, :new_priority,
+                    :old_assignee, :new_assignee, :assignee_name, :comment, :created_at)');
+            $audit->execute(['anomaly'=>$anomalyId, 'caserne'=>$caserneId, 'actor'=>$actorId,
+                'actor_name'=>trim($actorName) !== '' ? trim($actorName) : 'Utilisateur #'.$actorId,
+                'old_status'=>$before['statut'], 'new_status'=>$status, 'old_priority'=>$before['priorite'], 'new_priority'=>$priority,
+                'old_assignee'=>$oldAssignee, 'new_assignee'=>$assigneeId, 'assignee_name'=>$assigneeName, 'comment'=>$comment, 'created_at'=>$recordedAt]);
+            $db->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($db->inTransaction()) $db->rollBack();
+            throw $error;
         }
-
-        $statement = $connection->prepare($sql);
-
-        $params = [
-            'statut' => $status,
-            'priorite' => $priority,
-            'commentaire' => $comment,
-            'is_resolved' => $isResolvedStatus ? 1 : 0,
-            'id' => $anomalyId,
-        ];
-
-        if ($this->hasAssigneeColumn()) {
-            $params['assigne_a'] = $assigneeId;
-        }
-
-        if ($caserneId !== null) {
-            $params['caserne_id'] = $caserneId;
-        }
-
-        return $statement->execute($params);
     }
 
     public function getPublicStatistics(int $caserneId, string $start, string $end, ?int $vehicleId = null): array

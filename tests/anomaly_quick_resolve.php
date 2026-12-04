@@ -33,10 +33,15 @@ namespace {
             fclose($pipes[1]); fclose($pipes[2]); $code=proc_close($process);
             $check($code===0 && $err==='' && trim($out)==='OK '.$case, 'Controller regression: '.$case.' '.$out.$err);
         }
-        $renderQuickResolveView=static function(): string {
+        $renderQuickResolveView=static function(bool $withHistory=false): string {
             $_SESSION=['manager_user'=>['id'=>7,'role'=>'admin','caserne_id'=>10,'caserne_nom'=>'CENTRE TEST']];
             $_GET=['controller'=>'anomalies','action'=>'index'];
             $anomaliesAvailable=true; $occurrencesByAnomaly=[]; $vehicles=[]; $postes=[];
+            $treatmentHistoryAvailable=true;
+            $treatmentsByAnomaly=$withHistory ? [14=>[
+                ['actor_name'=>'Editeur','created_at'=>'2026-12-04 12:07:00','old_status'=>'resolue','new_status'=>'resolue','old_priority'=>'haute','new_priority'=>'haute','old_assignee_id'=>8,'new_assignee_id'=>8,'new_assignee_name'=>'Autre responsable','commentaire'=>'Commentaire corrige'],
+                ['actor_name'=>'Agent <Audit>','created_at'=>'2026-12-04 12:03:04','old_status'=>'ouverte','new_status'=>'resolue','old_priority'=>'moyenne','new_priority'=>'haute','old_assignee_id'=>null,'new_assignee_id'=>8,'new_assignee_name'=>'Autre responsable','commentaire'=>'Remplace <test>'],
+            ]] : [];
             $assignableUsers=[['id'=>7,'nom'=>'Agent test'],['id'=>8,'nom'=>'Autre responsable']];
             $returnQuery='controller=anomalies&action=index&statut=actives';
             $filters=array_fill_keys(['statut','priorite','vehicule_id','poste_id','date_from','date_to','assigne_a'],'');
@@ -53,6 +58,10 @@ namespace {
         $html=$renderQuickResolveView();
         $check(substr_count($html,'name="assign_and_resolve"')===2,'Shortcut must appear only for active anomalies');
         $check(str_contains($html,'Assigner et r&eacute;soudre') && str_contains($html,'name="commentaire"'),'Missing shortcut label or treatment comment');
+        $historyHtml=$renderQuickResolveView(true);
+        $check(str_contains($historyHtml,'par Agent &lt;Audit&gt;') && !str_contains($historyHtml,'par Editeur'),'Last editor confused with resolving actor');
+        $check(str_contains($historyHtml,'04/12/2026 12:03:04') && str_contains($historyHtml,'Auteur non enregistre'),'Closure time or legacy fallback missing');
+        $check(str_contains($historyHtml,'Remplace &lt;test&gt;') && !str_contains($historyHtml,'<Audit>'),'Unescaped audit data');
         restore_error_handler();
         echo "OK: assign-and-resolve controller, assignee/status overrides, comment/priority preservation, one notification, scope validation, normal actions and active-only view\n";
         exit;
@@ -71,7 +80,7 @@ namespace {
         if ($success) {
             $status=in_array($case,['resolve','missing_status'],true)?'resolue':'ouverte';
             $assignee=$case==='normal'?8:7;
-            $check($GLOBALS['updates'][0]===[12,$status,'haute','Radio remplacee',$assignee,10],'Incorrect update payload');
+            $check($GLOBALS['updates'][0]===[12,$status,'haute','Radio remplacee',$assignee,10,7,'Agent test'],'Incorrect update payload or missing audit actor');
             $notification=$GLOBALS['notifications'][0];
             $check($notification[0]===10 && $notification[1]==='anomaly.updated' && $notification[5]===7 && $notification[8]===[$assignee],'Notification scope/recipient changed');
             $check($notification[7]['status']===$status && $notification[7]['anomalies'][0]['comment']==='Radio remplacee','Notification lost resolution details');

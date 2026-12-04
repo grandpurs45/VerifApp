@@ -135,6 +135,10 @@ Permissions critiques:
 - Apres resolution, une nouvelle non-conformite peut creer une nouvelle anomalie.
 - Les emails d anomalies indiquent l engin, le poste, le declarant et les controles NOK.
 - Dans `Historique et traitement`, `Assigner et resoudre` affecte l anomalie a l utilisateur connecte et la passe en resolue en une seule action, avec la priorite et le commentaire du formulaire. Si un autre responsable etait selectionne, ce raccourci le remplace par l utilisateur connecte. La notification de suivi habituelle est envoyee.
+- Apres la migration `047_create_anomaly_treatment_history.sql`, la rubrique `Historique de traitement` conserve l auteur, la date/heure a la seconde, le changement de statut, la priorite, le responsable et le commentaire de chaque modification. Le fuseau horaire de l application est affiche avec le journal.
+- Une anomalie resolue affiche l auteur de sa derniere transition vers Resolue et l heure correspondante, pas le dernier editeur du commentaire ni le responsable assigne. Une reouverture conserve les anciennes traces.
+- Les noms d auteurs sont figes dans le journal, meme si le compte est renomme ou supprime. Les resolutions deja presentes avant la mise en place conservent leur date connue mais indiquent `Auteur non enregistre`; aucune attribution retroactive n est inventee.
+- Sans la migration 047, les traitements sont refuses pour ne pas enregistrer de modification sans journal. Un echec d ecriture du journal annule le traitement entier. Un clic sans changement n ajoute pas de nouvelle trace.
 - Regler le seuil de rappel dans `Administration > Parametres notifications`.
 - Le premier signalement envoie un mail immediat. Une anomalie connue envoie ensuite un rappel lorsque son compteur atteint un multiple du seuil.
 

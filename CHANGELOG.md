@@ -9,6 +9,12 @@ Le format suit Keep a Changelog et Semantic Versioning.
 ### Added
 - Rien pour le moment.
 
+## [1.10.5] - 2026-12-04
+
+### Changed
+- Anomalies: historique de traitement avec auteur, horodatage a la seconde, transitions de statut, priorite, affectation et commentaire (migration 047). La resolution affiche son auteur reel, distinct du responsable et du dernier editeur. Reouvertures et anciennes resolutions restent tracees; les auteurs des resolutions anterieures au journal ne sont pas inventes.
+- Enregistrement transactionnel du traitement et du journal: un echec du journal annule la modification. Les enregistrements sans changement ne creent pas de doublon dans l historique.
+
 ## [1.10.4] - 2026-12-04
 
 ### Changed

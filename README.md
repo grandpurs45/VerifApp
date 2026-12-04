@@ -2,7 +2,7 @@
 
 Application web de verification materielle en caserne, orientee smartphone terrain et backoffice gestionnaire.
 
-Version courante: `v1.10.4` (voir fichier `VERSION`).
+Version courante: `v1.10.5` (voir fichier `VERSION`).
 
 ## Sommaire
 - Objectif
@@ -246,7 +246,7 @@ Comportement:
 - Reset admin dev:
   - `php scripts/reset-admin-dev.php`
 - Release PowerShell:
-  - `./scripts/release.ps1 -Version 1.10.4`
+  - `./scripts/release.ps1 -Version 1.10.5`
 - Packaging release:
   - `./scripts/package-release.ps1`
 
@@ -295,6 +295,14 @@ Comportement:
 - Tous les vehicules existants restent en mode `1 fois par jour` apres migration.
 - Depuis la fiche de chaque vehicule concerne, choisir `Matin et soir` pour exiger deux couvertures par poste.
 - Dans `Administration > Parametres notifications`, regler le seuil de rappel des anomalies connues.
+
+### Mise a niveau vers v1.10.5
+- La migration `047_create_anomaly_treatment_history.sql` est requise et appliquee automatiquement par le script de mise a jour habituel.
+- Les nouveaux traitements conservent l auteur, la date/heure a la seconde, les changements de statut, priorite et responsable ainsi que le commentaire. Le journal est disponible dans `Historique et traitement`.
+- Une anomalie resolue affiche l auteur reel de sa derniere resolution et son horodatage, distincts du responsable assigne ou du dernier editeur du commentaire. Les reouvertures conservent les anciennes traces.
+- Les anciennes resolutions conservent la date connue mais indiquent `Auteur non enregistre`: aucune attribution retroactive n est inventee.
+- Sans la migration 047, les traitements sont refuses. Une erreur de journalisation annule la modification complete; un enregistrement sans changement n ajoute pas de nouvelle trace.
+- Verifier la version `1.10.5`, puis resoudre une anomalie de test, modifier son commentaire et la rouvrir pour controler les auteurs et horodatages. Tests: `php tests/anomaly_treatment_history.php` et `php tests/anomaly_quick_resolve.php`.
 
 ### Mise a niveau vers v1.10.4
 - Aucune nouvelle migration par rapport a v1.10.3.

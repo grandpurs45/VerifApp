@@ -38,6 +38,10 @@ final class AnomalyController
             $caserneId
         );
         $anomaliesAvailable = $anomalyRepository->isAvailable();
+        $treatmentHistoryAvailable = $anomalyRepository->isTreatmentHistoryAvailable();
+        $treatmentsByAnomaly = $anomalyRepository->findTreatmentHistoryByAnomalyIds(
+            array_column($anomalies, 'id'), $caserneId ?? 0
+        );
         $vehicles = $vehicleRepository->findAllActive($caserneId);
         $postes = $posteRepository->findAll($caserneId);
         $assignableUsers = $userRepository->findAllActiveForCaserne($caserneId);
@@ -114,14 +118,22 @@ final class AnomalyController
         if ($assignAndResolve && $anomalyRepository->findAll(['id' => $anomalyId], $caserneId) === []) {
             $this->redirect('/index.php?controller=anomalies&action=index&error=invalid');
         }
-        $updated = $anomalyRepository->updateStatus(
-            $anomalyId,
-            $status,
-            $priority,
-            $comment === '' ? null : $comment,
-            $assigneeId,
-            $caserneId
-        );
+        $actorId = is_array($managerUser) ? (int) ($managerUser['id'] ?? 0) : 0;
+        $actorName = is_array($managerUser) ? trim((string) ($managerUser['prenom'] ?? '') . ' ' . (string) ($managerUser['nom'] ?? '')) : '';
+        try {
+            $updated = $anomalyRepository->updateStatus(
+                $anomalyId,
+                $status,
+                $priority,
+                $comment === '' ? null : $comment,
+                $assigneeId,
+                $caserneId,
+                $actorId,
+                $actorName
+            );
+        } catch (\Throwable) {
+            $updated = false;
+        }
 
         if (!$updated) {
             $this->redirect('/index.php?controller=anomalies&action=index&error=update_failed');
@@ -129,8 +141,6 @@ final class AnomalyController
 
         if ($caserneId !== null && $caserneId > 0) {
             $notificationRepository = new NotificationRepository();
-            $actorId = is_array($managerUser) && isset($managerUser['id']) ? (int) $managerUser['id'] : null;
-            $actorName = is_array($managerUser) ? (string) ($managerUser['nom'] ?? '') : '';
             $statusLabel = str_replace('_', ' ', $status);
             $priorityLabel = $priority;
             $anomaly = $anomalyRepository->findAll(['id' => $anomalyId], $caserneId)[0] ?? [];
