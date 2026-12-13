@@ -877,12 +877,45 @@ final class VerificationRepository
                 $origin = $parent;
             }
         }
+        $roleNames = null;
         $resolved = [];
         foreach ($rows as $row) {
             $vehicle = (int) $row['vehicule_id']; $historical = (int) $row['historical_poste_id'];
             $candidates = array_keys($origins[$vehicle][$historical] ?? []);
             $target = isset($current[$vehicle][$historical]) ? $historical
                 : (count($candidates) === 1 ? $candidates[0] : (int) $row['poste_id']);
+            // Recover only unresolved legacy postes; current IDs, copy lineage and material matches stay authoritative.
+            if (!isset($current[$vehicle][$target]) && $candidates === [] && isset($postes[$historical])) {
+                if ($roleNames === null) {
+                    $scope = $caserneId !== null ? ' WHERE caserne_id = :caserne' : '';
+                    $scopeParams = $caserneId !== null ? ['caserne'=>$caserneId] : [];
+                    $types = $db->prepare('SELECT caserne_id, nom FROM type_vehicules'.$scope);
+                    $types->execute($scopeParams);
+                    $typeNames = [];
+                    foreach ($types->fetchAll(PDO::FETCH_ASSOC) as $type) {
+                        $name = trim((string) $type['nom']);
+                        if ($name !== '') $typeNames[(int) $type['caserne_id']][] = $name;
+                    }
+                    $patterns = [];
+                    foreach ($typeNames as $station => $names) {
+                        usort($names, static fn(string $a, string $b): int => strlen($b) <=> strlen($a));
+                        $patterns[$station] = '/\s+(?:'.implode('|', array_map(static fn(string $name): string => preg_quote($name, '/'), $names)).')$/iu';
+                    }
+                    $names = $db->prepare('SELECT id, caserne_id, nom FROM postes'.$scope);
+                    $names->execute($scopeParams);
+                    $roleNames = [];
+                    foreach ($names->fetchAll(PDO::FETCH_ASSOC) as $poste) {
+                        $station = (int) $poste['caserne_id'];
+                        $name = trim(preg_replace('/\s+/u', ' ', (string) $poste['nom']) ?? '');
+                        $role = isset($patterns[$station]) ? preg_replace($patterns[$station], '', $name) : $name;
+                        if ($role !== null && trim($role) !== '') $roleNames[(int) $poste['id']] = $station.'|'.mb_strtolower(trim($role), 'UTF-8');
+                    }
+                }
+                $role = $roleNames[$historical] ?? null;
+                $matches = $role === null ? [] : array_values(array_filter(array_keys($current[$vehicle] ?? []),
+                    static fn(int $id): bool => ($roleNames[$id] ?? null) === $role));
+                if (count($matches) === 1) $target = $matches[0];
+            }
             $key = $row['jour'].'|'.$vehicle.'|'.$target;
             if (!isset($resolved[$key])) {
                 $resolved[$key] = ['jour'=>$row['jour'], 'vehicule_id'=>$vehicle, 'poste_id'=>$target,

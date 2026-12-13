@@ -9,6 +9,11 @@ Le format suit Keep a Changelog et Semantic Versioning.
 ### Added
 - Rien pour le moment.
 
+## [1.11.1] - 2026-12-13
+
+### Fixed
+- Couverture historique: un ancien poste devenu introuvable apres changement de type peut etre rapproche par son libelle, sans suffixe de type, seulement si un unique poste actif du meme engin et de la meme caserne correspond. Les identifiants courants, filiations de copies et correspondances par materiel restent prioritaires; aucune reecriture des verifications ni suppression des doublons. Les gardes et compteurs bruts restent inchanges, dans les vues mensuelle, annuelle et publique.
+
 ## [1.11.0] - 2026-12-13
 
 ### Changed

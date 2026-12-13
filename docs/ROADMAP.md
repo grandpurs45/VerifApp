@@ -1,13 +1,22 @@
 # Roadmap VerifApp
 
-Mise a jour: 13 decembre 2026. Derniere version: **1.11.0**.
+Mise a jour: 13 decembre 2026. Derniere version: **1.11.1**.
 
 Cette roadmap distingue les fonctions livrees et les pistes non planifiees.
 Le [changelog](../CHANGELOG.md) reste la reference
 pour le contenu exact de chaque version. Aucune date ni version future n est
 engagee tant que son perimetre n a pas ete valide.
 
-## Derniere Livraison - v1.11.0
+## Derniere Livraison - v1.11.1
+
+- Rattrapage de couverture des anciens postes non reconnus apres changement de
+  type, uniquement en cas de correspondance unique dans le meme engin/caserne.
+- Priorite aux correspondances deja etablies; aucun changement des gardes,
+  compteurs bruts ou donnees historiques. Pas de nouvelle migration.
+- Tests des anciens doublons 24 h, des nouvelles gardes, des jours vides, des
+  cas ambigus et de l isolation des casernes; verification MariaDB en mode strict.
+
+## Livraison Precedente - v1.11.0
 
 - Formulaire de verification en deux etapes: identite obligatoire, choix explicite
   de la garde (24 h, 12 h jour, 12 h nuit), puis saisie du materiel.

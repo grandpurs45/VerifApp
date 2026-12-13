@@ -2,7 +2,7 @@
 
 Application web de verification materielle en caserne, orientee smartphone terrain et backoffice gestionnaire.
 
-Version courante: `v1.11.0` (voir fichier `VERSION`).
+Version courante: `v1.11.1` (voir fichier `VERSION`).
 
 ## Sommaire
 - Objectif
@@ -249,7 +249,7 @@ Comportement:
 - Reset admin dev:
   - `php scripts/reset-admin-dev.php`
 - Release PowerShell:
-  - `./scripts/release.ps1 -Version 1.11.0`
+  - `./scripts/release.ps1 -Version 1.11.1`
 - Packaging release:
   - `./scripts/package-release.ps1`
 
@@ -298,6 +298,12 @@ Comportement:
 - Tous les vehicules existants restent en mode `1 fois par jour` apres migration.
 - Depuis la fiche de chaque vehicule concerne, choisir `Matin et soir` pour exiger deux couvertures par poste.
 - Dans `Administration > Parametres notifications`, regler le seuil de rappel des anomalies connues.
+
+### Mise a niveau vers v1.11.1
+- Utiliser `bash scripts/update-production.sh --ref v1.11.1 --yes`. Aucune nouvelle migration par rapport a v1.11.0 et aucune reecriture de l historique.
+- Les anciens postes non reconnus apres changement de type sont rapproches par libelle sans suffixe de type, uniquement si un seul poste actif du meme engin et de la meme caserne correspond. Les correspondances existantes restent prioritaires; aucune affectation n est devinee en cas d ambiguite.
+- Controler le 22/11 dans les vues mensuelle et publique: si les quatre doublons 24 h se rattachent au meme poste actuel, ils couvrent deux creneaux sur six (33 %), tout en restant quatre formulaires / quatre NOK dans les compteurs. Les jours sans verification restent a zero.
+- Les nouvelles gardes explicites jour/nuit, les gardes 24 h et la protection anti-envoi multiple restent inchanges. Test de regression: `php tests/coverage_legacy_poste_name.php`.
 
 ### Mise a niveau vers v1.11.0
 - Utiliser `bash scripts/update-production.sh --ref v1.11.0 --yes`; le script applique notamment la migration `048_add_verification_guard_slot.sql` avant la remise en service.
