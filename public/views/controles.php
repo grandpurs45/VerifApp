@@ -20,6 +20,10 @@ if ($errorCode === 'agent_required') {
     $errorMessage = 'Le formulaire a ete actualise pour securiser l enregistrement. Verifie les reponses avant de renvoyer.';
 } elseif ($errorCode === 'submission_conflict') {
     $errorMessage = 'Ce formulaire a deja ete enregistre avec d autres reponses. Consulte l historique avant de saisir une nouvelle verification.';
+} elseif ($errorCode === 'guard_required') {
+    $errorMessage = 'Choisis une garde de 24 h, 12 h jour ou 12 h nuit avant de continuer.';
+} elseif ($errorCode === 'save_failed') {
+    $errorMessage = 'Enregistrement impossible. Les reponses restent dans ton brouillon si celui-ci est active. Verifie la connexion et les migrations avant de reessayer.';
 }
 
 $fieldUser = $_SESSION['field_user'] ?? null;
@@ -65,7 +69,7 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
 </head>
 <body class="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-slate-100">
     <?php if ($terrainStickyProgressEnabled): ?>
-        <div class="fixed inset-x-0 top-0 z-30 border-b border-slate-700 bg-slate-900/95 px-4 py-2 backdrop-blur">
+        <div id="checklistProgress" hidden class="fixed inset-x-0 top-0 z-30 border-b border-slate-700 bg-slate-900/95 px-4 py-2 backdrop-blur">
             <div class="mx-auto w-full max-w-md">
                 <div class="mb-1 flex items-center justify-between text-xs font-semibold text-slate-200">
                     <span>Progression</span>
@@ -78,7 +82,7 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
         </div>
     <?php endif; ?>
 
-    <main class="mx-auto w-full max-w-[30rem] px-4 pb-32 <?= $terrainStickyProgressEnabled ? 'pt-16' : 'pt-5' ?>">
+    <main id="checklistMain" class="mx-auto w-full max-w-[30rem] px-4 pb-32 pt-5">
         <header class="mb-4 rounded-3xl border border-slate-700/70 bg-slate-800/80 p-4 shadow-md">
             <?php if ($vehicle !== null && empty($fromVehicleQr)): ?>
                 <?php $postesBackLink = '/index.php?controller=postes&action=list&vehicle_id=' . (int) $vehicle['id']; ?>
@@ -91,7 +95,7 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                 </a>
             <?php endif; ?>
 
-            <p class="mt-4 text-xs uppercase tracking-[0.18em] text-amber-300">Etape 3</p>
+            <p id="verificationStepLabel" tabindex="-1" aria-live="polite" class="mt-4 text-xs uppercase tracking-[0.18em] text-amber-300">1 / 2 &middot; Identite et garde</p>
             <h1 class="mt-1 text-2xl font-extrabold text-white">Verification du poste</h1>
 
             <?php if ($vehicle !== null && $poste !== null): ?>
@@ -103,7 +107,7 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
             <?php endif; ?>
 
             <?php if (!$terrainStickyProgressEnabled): ?>
-                <div class="mt-4">
+                <div id="checklistProgress" hidden class="mt-4">
                     <div class="mb-1 flex items-center justify-between text-xs font-semibold text-slate-300">
                         <span>Progression</span>
                         <span id="progressText">0 / <?= $totalControles ?></span>
@@ -150,14 +154,15 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                     <input type="hidden" name="from_vehicle_qr" value="1">
                 <?php endif; ?>
 
-                <section class="rounded-3xl border border-slate-700/70 bg-slate-800/75 <?= $cardPaddingClass ?> shadow-md space-y-4">
+                <section id="identityStep" class="rounded-3xl border border-slate-700/70 bg-slate-800/75 <?= $cardPaddingClass ?> shadow-md space-y-4">
+                    <h2 class="text-lg font-bold text-amber-200">Identite et garde</h2>
                     <?php if (is_array($fieldUser) && isset($fieldUser['nom'])): ?>
                         <p class="text-sm font-medium text-slate-200">
                             Verificateur : <span class="font-extrabold text-white"><?= htmlspecialchars((string) $fieldUser['nom'], ENT_QUOTES, 'UTF-8') ?></span>
                         </p>
                     <?php else: ?>
                         <div>
-                            <label for="agent" class="text-sm font-semibold text-slate-200">Nom du verificateur</label>
+                            <label for="agent" class="text-sm font-semibold text-slate-200">Nom et prenom du verificateur</label>
                             <input
                                 id="agent"
                                 name="agent"
@@ -170,26 +175,27 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                     <?php endif; ?>
 
                     <fieldset>
-                        <legend class="text-sm font-semibold text-slate-200">Duree de garde</legend>
-                        <div class="mt-2 grid grid-cols-2 gap-2">
-                            <label class="cursor-pointer">
-                                <input type="radio" name="garde_duree_heures" value="12" class="peer sr-only" checked required>
-                                <span class="block rounded-2xl border border-slate-500 bg-slate-900 px-3 py-3 text-center transition peer-checked:border-amber-300 peer-checked:bg-amber-300 peer-checked:text-slate-900">
-                                    <span class="block text-base font-extrabold">Garde 12 h</span>
-                                    <span class="mt-0.5 block text-[11px] font-semibold opacity-80">Creneau actuel</span>
-                                </span>
-                            </label>
-                            <label class="cursor-pointer">
-                                <input type="radio" name="garde_duree_heures" value="24" class="peer sr-only" required>
-                                <span class="block rounded-2xl border border-slate-500 bg-slate-900 px-3 py-3 text-center transition peer-checked:border-amber-300 peer-checked:bg-amber-300 peer-checked:text-slate-900">
-                                    <span class="block text-base font-extrabold">Garde 24 h</span>
-                                    <span class="mt-0.5 block text-[11px] font-semibold opacity-80">Matin et soir</span>
-                                </span>
-                            </label>
+                        <legend class="text-sm font-semibold text-slate-200">Garde</legend>
+                        <div class="mt-2 grid grid-cols-3 gap-2">
+                            <?php foreach (['24h'=>'24 h','12h_jour'=>'12 h jour','12h_nuit'=>'12 h nuit'] as $value=>$label): ?>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="garde_type" value="<?= $value ?>" class="peer sr-only" required>
+                                    <span class="flex min-h-[56px] items-center justify-center rounded-lg border border-slate-500 bg-slate-900 px-2 py-3 text-center text-sm font-bold transition peer-checked:border-amber-300 peer-checked:bg-amber-300 peer-checked:text-slate-900 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-amber-200"><?= $label ?></span>
+                                </label>
+                            <?php endforeach; ?>
                         </div>
                     </fieldset>
+                    <p id="identityError" role="alert" hidden class="text-sm font-semibold text-red-200"></p>
+                    <button id="startChecklist" type="button" class="w-full rounded-lg bg-amber-300 px-4 py-3 font-bold text-slate-900">Continuer</button>
+                    <noscript><p class="text-sm text-red-200">JavaScript est necessaire pour ouvrir la verification.</p></noscript>
                 </section>
 
+                <fieldset id="checklistStep" disabled hidden class="min-w-0 <?= $densityClass ?>">
+                <legend class="sr-only">Verification du materiel</legend>
+                <div class="flex flex-wrap items-center justify-between gap-3 border-y border-slate-600 py-3">
+                    <p id="validatedIdentity" class="min-w-0 break-words text-sm font-semibold"></p>
+                    <button id="editIdentity" type="button" class="rounded-lg border border-slate-500 px-3 py-2 text-sm">Modifier</button>
+                </div>
                 <?php foreach ($controlesParZone as $zone => $controlesZone): ?>
                     <section class="rounded-3xl border border-slate-700/70 bg-slate-800/75 <?= $cardPaddingClass ?> shadow-md">
                         <h2 class="mb-3 text-lg font-extrabold text-amber-200"><?= htmlspecialchars($zone, ENT_QUOTES, 'UTF-8') ?></h2>
@@ -341,6 +347,7 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                         <?php endif; ?>
                     </div>
                 </div>
+                </fieldset>
             </form>
         <?php endif; ?>
     </main>
@@ -375,8 +382,61 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
             const posteId = <?= (int) ($poste['id'] ?? 0) ?>;
             const authenticatedUserId = <?= $fieldUserId ?>;
             const agentInput = document.querySelector('input[name="agent"]');
-            const guardDurationInputs = Array.from(document.querySelectorAll('input[name="garde_duree_heures"]'));
+            const guardTypeInputs = Array.from(document.querySelectorAll('input[name="garde_type"]'));
+            const identityStep = document.getElementById('identityStep');
+            const checklistStep = document.getElementById('checklistStep');
+            const identityError = document.getElementById('identityError');
+            const authenticatedAgent = <?= json_encode(is_array($fieldUser) ? (string) ($fieldUser['nom'] ?? '') : '', JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>;
+            const guardLabels = {'24h':'24 h', '12h_jour':'12 h jour', '12h_nuit':'12 h nuit'};
+            const draftWriterId = form?.querySelector('[name="_submission_key"]')?.value || '';
+            let checklistStarted = false;
+            if (form) form.noValidate = true;
+
+            function selectedGuardType() {
+                return document.querySelector('input[name="garde_type"]:checked')?.value || '';
+            }
+
+            function validateIdentity() {
+                const agent = agentInput ? agentInput.value.trim() : authenticatedAgent.trim();
+                const message = agent === '' ? 'Renseigne ton nom et prenom.'
+                    : (!guardLabels[selectedGuardType()] ? 'Choisis ta garde : 24 h, 12 h jour ou 12 h nuit.' : '');
+                if (identityError) { identityError.textContent = message; identityError.hidden = message === ''; }
+                if (message !== '' && agent === '' && agentInput) agentInput.focus();
+                return message === '';
+            }
+
+            function showIdentity() {
+                if (!identityStep || !checklistStep) return;
+                checklistStarted = false; identityStep.hidden = false; checklistStep.hidden = true; checklistStep.disabled = true;
+                const progress = document.getElementById('checklistProgress');
+                if (progress) progress.hidden = true;
+                document.getElementById('checklistMain').classList.replace('pt-16', 'pt-5');
+                document.getElementById('verificationStepLabel').textContent = '1 / 2 \u00b7 Identite et garde';
+                identityStep.scrollIntoView({block:'start'});
+                (agentInput || guardTypeInputs.find(input => input.checked) || guardTypeInputs[0])?.focus({preventScroll:true});
+            }
+
+            function startChecklist() {
+                if (!validateIdentity() || !checklistStep) return;
+                checklistStarted = true; identityStep.hidden = true; checklistStep.hidden = false; checklistStep.disabled = false;
+                document.getElementById('validatedIdentity').textContent = (agentInput ? agentInput.value.trim() : authenticatedAgent) + ' \u00b7 ' + guardLabels[selectedGuardType()];
+                document.getElementById('verificationStepLabel').textContent = '2 / 2 \u00b7 Verification du materiel';
+                const progress = document.getElementById('checklistProgress');
+                if (progress) progress.hidden = false;
+                if (<?= $terrainStickyProgressEnabled ? 'true' : 'false' ?>) document.getElementById('checklistMain').classList.replace('pt-5', 'pt-16');
+                refreshAnsweredState(); updateProgress(); saveDraft();
+                document.getElementById('verificationStepLabel').focus({preventScroll:true});
+                window.scrollTo({top:0});
+            }
+            document.getElementById('startChecklist')?.addEventListener('click', startChecklist);
+            identityStep?.addEventListener('keydown', event => {
+                if (event.key === 'Enter' && event.target === agentInput) { event.preventDefault(); startChecklist(); }
+            });
+            document.getElementById('editIdentity')?.addEventListener('click', () => {
+                if (form.getAttribute('aria-busy') !== 'true') showIdentity();
+            });
             let restoreAttempted = false;
+            let draftSubmissionPending = false;
             let draftExpiryTimestamp = null;
             let remainingTimer = null;
 
@@ -579,13 +639,11 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                     comments[field.name] = field.value;
                 });
 
-                const selectedGuardDuration = document.querySelector('input[name="garde_duree_heures"]:checked');
-
                 return {
                     statuses,
                     values,
                     comments,
-                    guardDuration: selectedGuardDuration ? selectedGuardDuration.value : '12',
+                    guardType: selectedGuardType(),
                 };
             }
 
@@ -600,6 +658,9 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                     const payload = {
                         updatedAt: Date.now(),
                         shiftKey: getShiftKey(),
+                        submissionKey: form.querySelector('[name="_submission_key"]').value,
+                        pendingSubmission: draftSubmissionPending,
+                        writerId: draftWriterId,
                         data: collectDraftData(),
                     };
                     window.localStorage.setItem(draftKey, JSON.stringify(payload));
@@ -628,19 +689,22 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                     return;
                 }
                 if (!parsed || typeof parsed !== 'object') return;
-                if (parsed.shiftKey !== getShiftKey()) return;
+                if (parsed.writerId === draftWriterId) return;
+                if (parsed.shiftKey !== getShiftKey() && parsed.pendingSubmission !== true) return;
                 if (typeof parsed.updatedAt !== 'number') return;
 
                 const ageMs = Date.now() - parsed.updatedAt;
                 if (ageMs > draftTtlHours * 60 * 60 * 1000) return;
                 restoreAttempted = true;
+                draftSubmissionPending = parsed.pendingSubmission === true;
                 draftExpiryTimestamp = parsed.updatedAt + (draftTtlHours * 60 * 60 * 1000);
 
                 const data = parsed.data || {};
                 const statuses = data.statuses || {};
                 const values = data.values || {};
                 const comments = data.comments || {};
-                const guardDuration = data.guardDuration === '24' ? '24' : '12';
+                const guardType = guardLabels[data.guardType] ? data.guardType : (data.guardDuration === '24' ? '24h' : '');
+                if (/^[a-f0-9]{64}$/.test(parsed.submissionKey || '')) form.querySelector('[name="_submission_key"]').value = parsed.submissionKey;
 
                 radios.forEach((radio) => {
                     if (statuses[radio.name] === radio.value) {
@@ -656,8 +720,8 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                 });
                 document.dispatchEvent(new Event('measure-sliders:sync'));
 
-                guardDurationInputs.forEach((input) => {
-                    input.checked = input.value === guardDuration;
+                guardTypeInputs.forEach((input) => {
+                    input.checked = input.value === guardType;
                 });
 
                 const commentFields = Array.from(document.querySelectorAll('textarea[name^="commentaires["], textarea[name="commentaire_global"], input[name="agent"]'));
@@ -727,6 +791,7 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                 radio.addEventListener('change', () => {
                     updateProgress();
                     updateCommentVisibility(radio.dataset.controlId, radio.value);
+                    refreshAnsweredState();
                     saveDraft();
                 });
             });
@@ -739,7 +804,7 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                 });
             });
 
-            guardDurationInputs.forEach((input) => {
+            guardTypeInputs.forEach((input) => {
                 input.addEventListener('change', saveDraft);
             });
 
@@ -776,25 +841,25 @@ $cardPaddingClass = $terrainMobileDensity === 'compact' ? 'p-3' : 'p-4';
                         event.preventDefault();
                         return;
                     }
+                    if (!checklistStarted) {
+                        event.preventDefault(); startChecklist(); return;
+                    }
+                    if (!validateIdentity()) {
+                        event.preventDefault(); showIdentity(); return;
+                    }
                     if (!validateBeforeSubmit()) {
                         event.preventDefault();
                         return;
                     }
+                    if (!form.reportValidity()) { event.preventDefault(); return; }
+                    draftSubmissionPending = true;
+                    saveDraft();
                     submissionPending = true;
                     form.setAttribute('aria-busy', 'true');
                     submitButtons.forEach(button => {
                         button.disabled = true;
                         button.textContent = 'Enregistrement...';
                     });
-                    try {
-                        const draftKey = getDraftStorageKey();
-                        if (draftKey) {
-                            window.localStorage.removeItem(draftKey);
-                        }
-                        draftExpiryTimestamp = null;
-                        refreshDraftRemainingInfo();
-                    } catch (error) {
-                    }
                 });
             }
 

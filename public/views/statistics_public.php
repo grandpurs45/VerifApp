@@ -44,7 +44,7 @@ $escape=static fn(string $value): string => htmlspecialchars($value,ENT_QUOTES,'
             <article class="rounded-lg border border-slate-200 bg-white p-4"><h2 class="text-xs font-semibold text-slate-600">Objectif journalier</h2><p class="mt-2 text-2xl font-bold"><?= $expectedPostesPerDay ?></p><p class="text-xs text-slate-500">creneaux / jour</p></article>
         </section>
         <section id="planning" class="scroll-mt-4">
-            <div class="mb-3"><h2 class="text-xl font-bold"><?= $monthLabel ?></h2><p class="mt-1 text-xs leading-relaxed text-slate-500">Une garde de 24 h couvre matin et soir en mode deux creneaux, tout en comptant pour un seul formulaire. La couverture est independante de la conformite du materiel.</p></div>
+            <div class="mb-3"><h2 class="text-xl font-bold"><?= $monthLabel ?></h2><p class="mt-1 text-xs leading-relaxed text-slate-500">Une garde de 24 h couvre matin et soir en mode deux creneaux, tout en comptant pour un seul formulaire. Une garde de 12 h couvre le creneau jour/nuit choisi; les anciennes saisies restent classees selon leur heure. La couverture est independante de la conformite du materiel.</p></div>
             <?php if ($expectedPostes === []): ?><p class="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Aucun poste verifiable dans ce perimetre.</p><?php endif; ?>
             <?php require __DIR__.'/partials/verification_calendar.php'; ?>
         </section>

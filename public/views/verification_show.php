@@ -50,7 +50,7 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
                 <div>
                     <dt class="text-slate-500">Duree de garde</dt>
                     <dd class="font-semibold">
-                        <?= (int) ($verification['garde_duree_heures'] ?? 12) === 24 ? '24 h (matin + soir)' : '12 h' ?>
+                        <?= htmlspecialchars(\App\Core\VerificationGuard::label($verification), ENT_QUOTES, 'UTF-8') ?>
                     </dd>
                 </div>
                 <div>

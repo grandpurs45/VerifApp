@@ -35,7 +35,7 @@ declare(strict_types=1);
                     Statut : <?= htmlspecialchars((string) $verification['statut_global'], ENT_QUOTES, 'UTF-8') ?>
                 </p>
                 <p class="mt-1 text-sm text-slate-300">
-                    Garde : <?= (int) ($verification['garde_duree_heures'] ?? 12) === 24 ? '24 h (matin + soir)' : '12 h' ?>
+                    Garde : <?= htmlspecialchars(\App\Core\VerificationGuard::label($verification), ENT_QUOTES, 'UTF-8') ?>
                 </p>
             <?php endif; ?>
 
@@ -44,5 +44,9 @@ declare(strict_types=1);
             </a>
         </section>
     </main>
+    <?php if (is_string($verification['submission_key'] ?? null) && preg_match('/^[a-f0-9]{64}$/D', $verification['submission_key']) === 1): ?>
+        <span id="savedSubmissionKey" hidden data-key="<?= htmlspecialchars($verification['submission_key'], ENT_QUOTES, 'UTF-8') ?>"></span>
+        <script src="/assets/verification-saved.js?v=<?= hash_file('sha256', __DIR__.'/../assets/verification-saved.js') ?>" defer></script>
+    <?php endif; ?>
 </body>
 </html>

@@ -143,6 +143,11 @@ Permissions critiques:
 - Le premier signalement envoie un mail immediat. Une anomalie connue envoie ensuite un rappel lorsque son compteur atteint un multiple du seuil.
 
 ## 8. Preparation des engins
+- Le formulaire terrain comporte deux etapes: nom/prenom (champ existant ou identite du compte connecte) et choix obligatoire de la garde, puis saisie du materiel. Aucun type de garde n est preselectionne. `Continuer` n enregistre pas de verification; `Modifier` permet de corriger l identite ou la garde sans perdre les reponses.
+- La migration `048_add_verification_guard_slot.sql` ajoute le choix explicite jour/nuit. Pour les nouvelles saisies, `12 h jour` couvre le matin et `12 h nuit` le soir, quelle que soit l heure d enregistrement. `24 h` couvre les deux creneaux en mode matin/soir. La date de couverture reste la date de saisie: une nuit saisie apres minuit n est pas automatiquement rattachee a la veille.
+- Les verifications anciennes sans choix jour/nuit restent classees selon leur heure, sans reecriture. Les formulaires ouverts avant cette evolution doivent etre recharges et la garde explicitement choisie.
+- La cle anti-doublon ne change pas entre les deux etapes ou lors de la reprise du meme brouillon. Une repetition du meme envoi reutilise la verification, sans nouvelles lignes/anomalies/notifications; modifier les reponses ou la garde avec une cle deja enregistree provoque un conflit.
+- Si les brouillons sont actives, un envoi reste en brouillon avec sa cle jusqu a confirmation du serveur. En cas de coupure, reprendre le meme brouillon plutot que demarrer une nouvelle saisie. Seule la page de confirmation efface le brouillon correspondant. Un envoi en attente reste reprenable dans sa duree de conservation, meme au changement de creneau.
 - Un nouvel engin est exclu des verifications par defaut.
 - Saisir ses postes, zones et controles avant de l activer.
 - Activer `Inclure cet engin dans les verifications` depuis sa fiche.

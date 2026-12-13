@@ -1,8 +1,42 @@
 # Roadmap VerifApp
 
-Cette roadmap donne une direction produit. Les versions futures et leur contenu peuvent evoluer selon les retours terrain.
+Mise a jour: 13 decembre 2026. Derniere version: **1.11.0**.
 
-## Livre
+Cette roadmap distingue les fonctions livrees et les pistes non planifiees.
+Le [changelog](../CHANGELOG.md) reste la reference
+pour le contenu exact de chaque version. Aucune date ni version future n est
+engagee tant que son perimetre n a pas ete valide.
+
+## Derniere Livraison - v1.11.0
+
+- Formulaire de verification en deux etapes: identite obligatoire, choix explicite
+  de la garde (24 h, 12 h jour, 12 h nuit), puis saisie du materiel.
+- Retour a l identite sans perte des reponses, conservation des brouillons et de
+  la protection contre les envois multiples.
+- Creneau jour/nuit enregistre et utilise par les statistiques mensuelles,
+  annuelles et publiques (migration 048). Anciennes gardes conservees avec leur
+  classement historique selon l heure.
+- Libelles de garde simplifies: 24 h, 12 h jour ou 12 h nuit.
+- Nouvelle page d accueil et presentation des modules, navigation mobile,
+  captures de demonstration agrandissables, sans faux indicateurs en direct.
+
+La migration 048 est requise. Recharger les formulaires ouverts avant la mise a
+jour; consulter le [guide de mise a niveau](../README.md#mise-a-niveau-vers-v1110).
+
+## Capacites deja disponibles
+
+- Verifications mobiles par QR, mesures tactiles, seuils et brouillons.
+- Frequence par engin, gardes de 24 h, planning mensuel, graphique annuel et
+  comparaison d annees; suivi public revocable par caserne.
+- Anomalies regroupees par occurrences, notifications ciblees et rappels,
+  affectation, resolution et historique horodate des traitements.
+- Pharmacie: stock, seuils et notifications, sorties, receptions et inventaires.
+- Configuration des types, postes, zones et materiels; duplication d engins avec
+  zones et materiels; changement d identite et de type sans perdre l historique.
+- Multi-casernes, permissions, groupes de notifications, journaux connexions/QR,
+  sauvegardes, migrations et script de mise a jour de production.
+
+## Historique Des Livraisons
 
 ### v1.4.0
 - groupes de notifications independants des roles
@@ -130,18 +164,19 @@ Cette roadmap donne une direction produit. Les versions futures et leur contenu 
 - ecriture transactionnelle du traitement et du journal; migration 047
 - tests du rollback, des traitements sans changement, de l isolation caserne et des anciens auteurs inconnus
 
-## Prochain cycle
+## Pistes Du Prochain Cycle (a prioriser)
 
-### v1.11 (previsionnel)
+Ces pistes ne constituent pas un engagement pour une prochaine version.
+
 - historique de livraison des notifications email avec statut et erreur
 - recherche et filtres avances dans les anomalies
 - actions groupees sur les anomalies
-- tests automatises des parcours critiques
+- extension des tests automatises de parcours et integration continue
 
 ## A etudier
 
 ### Verifications
-- modeles d engins et duplication de configuration
+- bibliotheque de modeles reutilisables, au-dela de la duplication d engins existante
 - controles periodiques autres que quotidiens
 - mode hors ligne terrain avec synchronisation controlee
 

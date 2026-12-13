@@ -35,13 +35,12 @@ final class VerificationController
             $agent = trim((string) $fieldUser['nom']);
             $utilisateurId = (int) $fieldUser['id'];
         } else {
-            $agent = trim((string) ($_POST['agent'] ?? ''));
+            $agent = is_string($_POST['agent'] ?? null) ? trim($_POST['agent']) : '';
         }
         $globalComment = trim((string) ($_POST['commentaire_global'] ?? ''));
-        $guardDurationHours = isset($_POST['garde_duree_heures']) ? (int) $_POST['garde_duree_heures'] : 12;
-        if (!in_array($guardDurationHours, [12, 24], true)) {
-            $guardDurationHours = 12;
-        }
+        $guardType = is_string($_POST['garde_type'] ?? null) ? $_POST['garde_type'] : '';
+        $guardDurationHours = $guardType === '24h' ? 24 : 12;
+        $guardSlot = ['12h_jour'=>'jour', '12h_nuit'=>'nuit'][$guardType] ?? null;
         $fromVehicleQr = isset($_POST['from_vehicle_qr']) && (string) $_POST['from_vehicle_qr'] === '1';
         $contextSuffix = $fromVehicleQr ? '&from_vehicle_qr=1' : '';
 
@@ -65,6 +64,10 @@ final class VerificationController
             $this->redirect(
                 '/index.php?controller=controles&action=list&vehicle_id=' . $vehicleId . '&poste_id=' . $posteId . '&error=agent_required' . $contextSuffix
             );
+        }
+
+        if (!in_array($guardType, ['24h','12h_jour','12h_nuit'], true)) {
+            $this->redirect('/index.php?controller=controles&action=list&vehicle_id=' . $vehicleId . '&poste_id=' . $posteId . '&error=guard_required' . $contextSuffix);
         }
 
         $submissionKey = is_string($_POST['_submission_key'] ?? null) ? $_POST['_submission_key'] : '';
@@ -157,10 +160,13 @@ final class VerificationController
                 $guardDurationHours,
                 $globalComment === '' ? null : $globalComment,
                 $lines,
-                $submissionKey
+                $submissionKey,
+                $guardSlot
             );
         } catch (\DomainException) {
             $this->redirect('/index.php?controller=controles&action=list&vehicle_id=' . $vehicleId . '&poste_id=' . $posteId . '&error=submission_conflict' . $contextSuffix);
+        } catch (\RuntimeException) {
+            $this->redirect('/index.php?controller=controles&action=list&vehicle_id=' . $vehicleId . '&poste_id=' . $posteId . '&error=save_failed' . $contextSuffix);
         }
         if ($verificationRepository->wasSubmissionReplayed()) {
             $this->redirect('/index.php?controller=verifications&action=saved&id=' . $verificationId);

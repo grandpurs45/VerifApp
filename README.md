@@ -2,7 +2,7 @@
 
 Application web de verification materielle en caserne, orientee smartphone terrain et backoffice gestionnaire.
 
-Version courante: `v1.10.5` (voir fichier `VERSION`).
+Version courante: `v1.11.0` (voir fichier `VERSION`).
 
 ## Sommaire
 - Objectif
@@ -31,6 +31,8 @@ VerifApp permet de:
 
 ## Fonctionnalites principales
 - Verification terrain mobile:
+  - formulaire en deux etapes: identite et garde obligatoires, puis materiel
+  - choix explicite 24 h, 12 h jour ou 12 h nuit; brouillon et cle anti-doublon conserves entre les etapes
   - selection engin + poste
   - checklist adaptee a l engin
   - saisies supportees:
@@ -53,6 +55,7 @@ VerifApp permet de:
   - indicateurs de couverture et conformite
   - frequence configurable par vehicule: quotidienne ou matin + soir
   - une garde de 24 h couvre les deux creneaux
+  - les nouvelles gardes 12 h utilisent le choix jour/nuit; les anciennes conservent leur classement selon l heure
 - Dashboard par module:
   - indicateurs regroupes par categorie (`Anomalies`, `Verifications`, `Pharmacie`)
   - taux de verification du mois jusqu a J-1 (jour en cours exclu)
@@ -246,7 +249,7 @@ Comportement:
 - Reset admin dev:
   - `php scripts/reset-admin-dev.php`
 - Release PowerShell:
-  - `./scripts/release.ps1 -Version 1.10.5`
+  - `./scripts/release.ps1 -Version 1.11.0`
 - Packaging release:
   - `./scripts/package-release.ps1`
 
@@ -295,6 +298,13 @@ Comportement:
 - Tous les vehicules existants restent en mode `1 fois par jour` apres migration.
 - Depuis la fiche de chaque vehicule concerne, choisir `Matin et soir` pour exiger deux couvertures par poste.
 - Dans `Administration > Parametres notifications`, regler le seuil de rappel des anomalies connues.
+
+### Mise a niveau vers v1.11.0
+- Utiliser `bash scripts/update-production.sh --ref v1.11.0 --yes`; le script applique notamment la migration `048_add_verification_guard_slot.sql` avant la remise en service.
+- Recharger les formulaires terrain ouverts avant la mise a jour. La premiere etape demande l identite et une garde explicite: `24 h`, `12 h jour` ou `12 h nuit`, puis donne acces au materiel sans creer de verification intermediaire.
+- Les anciennes gardes 12 h gardent leur classement selon l heure. Les nouvelles gardes jour/nuit couvrent le creneau choisi sur la date de saisie; une garde 24 h couvre les deux creneaux en mode matin/soir.
+- La protection anti-envoi multiple reste active. Un brouillon garde sa cle de soumission et n est supprime qu apres confirmation du serveur. Un ancien brouillon 12 h necessite de choisir jour ou nuit.
+- Verifier la version `1.11.0`, les deux etapes sur mobile, un retour a l identite sans perte de saisie, les badges et la couverture mensuelle. L accueil du projet et la presentation des modules sont egalement renouveles.
 
 ### Mise a niveau vers v1.10.5
 - La migration `047_create_anomaly_treatment_history.sql` est requise et appliquee automatiquement par le script de mise a jour habituel.

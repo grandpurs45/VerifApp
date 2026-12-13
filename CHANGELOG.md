@@ -9,6 +9,15 @@ Le format suit Keep a Changelog et Semantic Versioning.
 ### Added
 - Rien pour le moment.
 
+## [1.11.0] - 2026-12-13
+
+### Changed
+- Libelle de garde 24 h simplifie dans l historique, le detail et l export, sans modification de la couverture. Roadmap actualisee avec les fonctions livrees dans cette version et les pistes non planifiees.
+- Accueil du projet repense: presentation claire des modules, captures reelles sur donnees fictives avec galerie agrandissable, navigation mobile et page de fonctionnalites harmonisee. Suppression des faux indicateurs live et de la roadmap obsolete; ressources servies localement sans CDN.
+- Formulaire terrain en deux etapes: identite puis garde explicite (24 h, 12 h jour ou 12 h nuit) avant acces au materiel. Retour a l identite sans perte des reponses; aucun enregistrement au clic Continuer.
+- Garde jour/nuit enregistree (migration 048), utilisee dans les couvertures mensuelle, annuelle et publique, et affichee dans l historique, le detail et l export. Les anciennes gardes 12 h conservent leur classement selon l heure de saisie.
+- Protection anti-multivalidation conservee: cle unique et verrou du bouton final. La cle accompagne le brouillon restaure; le brouillon d un envoi est conserve jusqu a la confirmation du serveur, puis seul celui correspondant a la verification confirmee est supprime.
+
 ## [1.10.5] - 2026-12-04
 
 ### Changed

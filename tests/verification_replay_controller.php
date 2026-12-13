@@ -34,7 +34,7 @@ namespace {
     }
     $called=false;
     $_SESSION=['field_caserne_id'=>10]; $_SERVER['REQUEST_METHOD']='POST';
-    $_POST=['vehicle_id'=>1,'poste_id'=>2,'agent'=>'QA','resultats'=>['1'=>'nok'],'_submission_key'=>$argv[1]==='missing_key'?'':str_repeat('a',64)];
+    $_POST=['vehicle_id'=>1,'poste_id'=>2,'agent'=>'QA','garde_type'=>'12h_jour','resultats'=>['1'=>'nok'],'_submission_key'=>$argv[1]==='missing_key'?'':str_repeat('a',64)];
     register_shutdown_function(static function () use (&$called): void {
         $case=$GLOBALS['argv'][1];
         if ($called!==($case!=='missing_key') || error_get_last()!==null) { fwrite(STDERR,'Unexpected controller side effect');exit(1); }

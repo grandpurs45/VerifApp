@@ -50,5 +50,17 @@ try {
         $db->prepare('INSERT INTO verifications (submission_key) VALUES (?)')->execute([$key]);
         throw new RuntimeException('Database allowed duplicate token');
     } catch (PDOException $error) { $check((string)$error->getCode()==='23000','Unexpected unique constraint error'); }
+    $db->exec('ALTER TABLE verifications ADD COLUMN garde_creneau TEXT NULL');
+    $guardRepo = new VerificationRepository();
+    foreach (['submissionSchema'=>true,'utilisateurColumnExists'=>true,'guardDurationColumnExists'=>true,'valeurSaisieColumnExists'=>true,'anomaliesTableExists'=>true,'anomalyOccurrencesTableExists'=>false] as $field=>$value) (new ReflectionProperty($guardRepo,$field))->setValue($guardRepo,$value);
+    $guardKey=str_repeat('d',64);
+    $guardId=$guardRepo->createWithLines(10,1,2,null,'Gaucher',12,null,$lines,$guardKey,'nuit');
+    for($i=0;$i<4;$i++) $check($guardRepo->createWithLines(10,1,2,null,'Gaucher',12,null,$lines,$guardKey,'nuit')===$guardId && $guardRepo->wasSubmissionReplayed(),'Night guard replay duplicated a form');
+    $check($db->query('SELECT garde_creneau FROM verifications WHERE id='.$guardId)->fetchColumn()==='nuit','Guard slot not persisted');
+    $count=(int)$db->query('SELECT COUNT(*) FROM verifications')->fetchColumn();
+    $lineCount=(int)$db->query('SELECT COUNT(*) FROM verification_lignes')->fetchColumn();
+    $anomalyCount=(int)$db->query('SELECT COUNT(*) FROM anomalies')->fetchColumn();
+    try { $guardRepo->createWithLines(10,1,2,null,'Gaucher',12,null,$lines,$guardKey,'jour'); throw new RuntimeException('Slot change bypassed submission conflict'); } catch(DomainException) {}
+    $check((int)$db->query('SELECT COUNT(*) FROM verifications')->fetchColumn()===$count && (int)$db->query('SELECT COUNT(*) FROM verification_lignes')->fetchColumn()===$lineCount && (int)$db->query('SELECT COUNT(*) FROM anomalies')->fetchColumn()===$anomalyCount,'Guard conflict created side effects');
     echo "OK: repeated form saved once, stable identity, payload conflict, station isolation, genuine new form, rollback and unique constraint\n";
 } finally { $property->setValue(null,$previous); }

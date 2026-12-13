@@ -1,224 +1,65 @@
 <?php
-
 declare(strict_types=1);
-
 $appVersion = \App\Core\AppVersion::current();
+$projectPageTitle = 'VerifApp - Verifications et pharmacie en caserne';
+$projectDescription = 'VerifApp, le projet open source pour les verifications d engins, le suivi des anomalies et la pharmacie en caserne.';
+require __DIR__.'/partials/project_header.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VerifApp</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: "Barlow", sans-serif; }
-        .brand-font { font-family: "Space Grotesk", sans-serif; }
-    </style>
-</head>
-<body class="min-h-screen bg-[radial-gradient(circle_at_top_right,_#273752_0%,_#0f172a_38%,_#020617_100%)] text-slate-100">
-    <main class="mx-auto w-full max-w-7xl px-5 py-8 md:py-12">
-        <header class="mb-6 rounded-2xl border border-slate-700/80 bg-slate-950/55 px-5 py-4 backdrop-blur">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <span class="brand-font text-sm uppercase tracking-[0.24em] text-amber-300">VerifApp OSS</span>
-                    <span class="rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-xs font-bold text-slate-200">
-                        v<?= htmlspecialchars($appVersion, ENT_QUOTES, 'UTF-8') ?>
-                    </span>
-                </div>
-                <nav class="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                    <a href="#fonctionnalites" class="rounded-lg border border-slate-600 px-3 py-2 text-slate-200 hover:bg-slate-800">Fonctionnalites</a>
-                    <a href="#captures" class="rounded-lg border border-slate-600 px-3 py-2 text-slate-200 hover:bg-slate-800">Captures</a>
-                    <a href="#architecture" class="rounded-lg border border-slate-600 px-3 py-2 text-slate-200 hover:bg-slate-800">Architecture</a>
-                    <a href="#roadmap" class="rounded-lg border border-slate-600 px-3 py-2 text-slate-200 hover:bg-slate-800">Roadmap</a>
-                    <a href="/index.php?controller=manager_auth&action=login_form"
-                       class="rounded-lg bg-amber-400 px-3 py-2 text-slate-900 hover:bg-amber-300">Espace gestionnaire</a>
-                </nav>
+<main id="main-content">
+    <section class="project-hero" aria-labelledby="project-title">
+        <div class="hero-scene" aria-hidden="true"><img src="/assets/showcase/hero.png" width="1200" height="900" fetchpriority="high" alt=""></div>
+        <div class="hero-copy project-width">
+            <p class="project-eyebrow">Pour les &eacute;quipes en caserne &middot; Open source</p>
+            <h1 id="project-title">VerifApp</h1>
+            <p class="hero-category">V&eacute;rifications et pharmacie en caserne.</p>
+            <p class="hero-description">Du contr&ocirc;le du mat&eacute;riel au suivi des anomalies.<br>Une m&ecirc;me application, sur le terrain et au bureau.</p>
+            <div class="project-actions">
+                <a class="project-button primary" href="/index.php?controller=manager_auth&amp;action=login_form">Espace gestionnaire <img src="/assets/icons/arrow-right.svg" alt="" width="18" height="18"></a>
+                <a class="project-button secondary" href="https://github.com/grandpurs45/VerifApp" target="_blank" rel="noopener noreferrer"><img src="/assets/icons/github.svg" alt="" width="18" height="18"><span class="desktop-label">Le projet sur GitHub</span><span class="mobile-label">GitHub</span></a>
             </div>
-        </header>
-
-        <section class="relative overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-950/55 p-7 shadow-2xl md:p-10">
-            <div class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-amber-300/10 blur-3xl"></div>
-            <div class="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-cyan-300/10 blur-3xl"></div>
-            <div class="relative grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
-                <div>
-                    <h1 class="brand-font text-4xl font-bold leading-tight text-white md:text-6xl">
-                        Verification materiel
-                        <span class="block text-cyan-300">et pharmacie pour casernes</span>
-                    </h1>
-                    <p class="mt-4 max-w-3xl text-base leading-relaxed text-slate-200 md:text-lg">
-                        VerifApp est une application open source, mobile-first et multi-casernes pour piloter
-                        les verifications engins, anomalies, sorties pharmacie, inventaires et notifications.
-                    </p>
-                    <div class="mt-6 flex flex-wrap gap-3">
-                        <a href="https://github.com/grandpurs45/VerifApp"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="inline-flex items-center rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-900 hover:bg-amber-300">
-                            Voir le projet GitHub
-                        </a>
-                        <a href="/index.php?controller=home&action=features"
-                           class="inline-flex items-center rounded-xl border border-cyan-500 bg-cyan-950/60 px-5 py-3 text-sm font-bold text-cyan-200 hover:bg-cyan-900/70">
-                            Fonctionnalites avancees
-                        </a>
-                    </div>
-                </div>
-                <div class="rounded-2xl border border-slate-700 bg-slate-900/70 p-4">
-                    <div class="rounded-xl border border-slate-700 bg-slate-950/80 p-4">
-                        <p class="text-xs uppercase tracking-wider text-slate-400">Indicateurs live</p>
-                        <div class="mt-3 grid grid-cols-2 gap-3">
-                            <div class="rounded-lg border border-emerald-500/40 bg-emerald-950/40 p-3">
-                                <p class="text-xs text-emerald-200">Verifs jour</p>
-                                <p class="text-2xl font-extrabold text-emerald-300">24</p>
-                            </div>
-                            <div class="rounded-lg border border-rose-500/40 bg-rose-950/40 p-3">
-                                <p class="text-xs text-rose-200">Anomalies</p>
-                                <p class="text-2xl font-extrabold text-rose-300">3</p>
-                            </div>
-                            <div class="rounded-lg border border-sky-500/40 bg-sky-950/40 p-3">
-                                <p class="text-xs text-sky-200">Articles stock</p>
-                                <p class="text-2xl font-extrabold text-sky-300">142</p>
-                            </div>
-                            <div class="rounded-lg border border-amber-500/40 bg-amber-950/40 p-3">
-                                <p class="text-xs text-amber-200">Sorties 7j</p>
-                                <p class="text-2xl font-extrabold text-amber-300">18</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        </div>
+        <p class="hero-caption">L&rsquo;interface VerifApp &middot; Donn&eacute;es de d&eacute;monstration</p>
+    </section>
+    <section id="fonctionnalites" class="project-section project-width">
+        <div class="section-heading"><div><p class="project-eyebrow">Du terrain au suivi</p><h2>Un circuit complet pour le mat&eacute;riel.</h2></div><a class="project-text-link" href="/index.php?controller=home&amp;action=features">Tous les modules <img src="/assets/icons/arrow-right.svg" alt="" width="18" height="18"></a></div>
+        <div class="module-grid">
+            <?php foreach ([
+                ['clipboard-check','terrain','V&eacute;rifier','Checklists par engin et par poste, mesures tactiles et acc&egrave;s par QR code.'],
+                ['wrench','anomalies','Traiter','Signalements regroup&eacute;s, responsables, r&eacute;solutions et historique horodat&eacute;.'],
+                ['pill','pharmacie','G&eacute;rer le stock','Sorties terrain, r&eacute;ceptions, seuils d&rsquo;alerte et inventaires.'],
+                ['chart-no-axes-combined','suivi','Suivre la couverture','Planning quotidien, vue annuelle et lien de statistiques par caserne.'],
+            ] as [$icon,$class,$title,$text]): ?>
+                <article class="module-item <?= $class ?>"><span class="module-icon"><img src="/assets/icons/<?= $icon ?>.svg" width="23" height="23" alt=""></span><h3><?= $title ?></h3><p><?= $text ?></p></article>
+            <?php endforeach; ?>
+        </div>
+    </section>
+    <section id="captures" class="project-band">
+        <div class="project-width project-section">
+            <div class="section-heading"><div><p class="project-eyebrow">Dans l&rsquo;application</p><h2>Le suivi au quotidien, en images.</h2></div><p class="section-note">Interfaces r&eacute;elles.<br>Donn&eacute;es de d&eacute;monstration.</p></div>
+            <div class="showcase-tabs" role="tablist" aria-label="Apercus de VerifApp">
+                <button id="tab-coverage" role="tab" type="button" aria-selected="true" aria-controls="panel-coverage" data-showcase="coverage">V&eacute;rifications</button>
+                <button id="tab-anomalies" role="tab" type="button" aria-selected="false" aria-controls="panel-anomalies" tabindex="-1" data-showcase="anomalies">Anomalies</button>
+                <button id="tab-pharmacy" role="tab" type="button" aria-selected="false" aria-controls="panel-pharmacy" tabindex="-1" data-showcase="pharmacy">Pharmacie</button>
             </div>
-        </section>
-
-        <section id="fonctionnalites" class="mt-7 rounded-3xl border border-slate-700 bg-slate-900/60 p-6">
-            <h2 class="brand-font text-2xl font-bold text-white">Fonctionnalites principales</h2>
-            <div class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                <article class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
-                    <p class="text-xs uppercase tracking-wider text-cyan-300">Terrain</p>
-                    <h3 class="mt-2 text-lg font-bold text-white">Verification mobile</h3>
-                    <p class="mt-2 text-sm text-slate-300">Saisie tactile, progression visible, zones incompletes surlignees, QR caserne ou QR engin.</p>
-                </article>
-                <article class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
-                    <p class="text-xs uppercase tracking-wider text-rose-300">Operationnel</p>
-                    <h3 class="mt-2 text-lg font-bold text-white">Anomalies tracees</h3>
-                    <p class="mt-2 text-sm text-slate-300">Creation auto sur non-conformite, priorites, assignation, suivi et notifications ciblables.</p>
-                </article>
-                <article class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
-                    <p class="text-xs uppercase tracking-wider text-emerald-300">Pharmacie</p>
-                    <h3 class="mt-2 text-lg font-bold text-white">Stock et inventaires</h3>
-                    <p class="mt-2 text-sm text-slate-300">Sorties QR, motifs metier, inventaire mobile, acquittement et statistiques de consommation.</p>
-                </article>
-                <article class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
-                    <p class="text-xs uppercase tracking-wider text-violet-300">Gouvernance</p>
-                    <h3 class="mt-2 text-lg font-bold text-white">Multi-casernes</h3>
-                    <p class="mt-2 text-sm text-slate-300">Roles par caserne, etancheite des donnees, parametres locaux, audit securite et exports.</p>
-                </article>
-            </div>
-        </section>
-
-        <section id="captures" class="mt-7 rounded-3xl border border-slate-700 bg-slate-900/60 p-6">
-            <h2 class="brand-font text-2xl font-bold text-white">Captures produit</h2>
-            <p class="mt-2 text-sm text-slate-300">Vue representative des ecrans utilises en caserne et au backoffice.</p>
-            <div class="mt-4 grid gap-4 lg:grid-cols-3">
-                <article class="rounded-2xl border border-slate-700 bg-slate-950/70 p-4">
-                    <p class="text-xs uppercase tracking-wider text-cyan-300">Mobile terrain</p>
-                    <div class="mt-3 rounded-xl border border-slate-700 bg-slate-900 p-3">
-                        <div class="mb-3 h-3 w-24 rounded bg-slate-700"></div>
-                        <div class="space-y-2">
-                            <div class="h-10 rounded border border-slate-700 bg-slate-800"></div>
-                            <div class="h-10 rounded border border-slate-700 bg-slate-800"></div>
-                            <div class="h-10 rounded border border-slate-700 bg-slate-800"></div>
-                        </div>
-                        <div class="mt-3 h-10 rounded bg-amber-400/90"></div>
-                    </div>
-                </article>
-                <article class="rounded-2xl border border-slate-700 bg-slate-950/70 p-4">
-                    <p class="text-xs uppercase tracking-wider text-emerald-300">Backoffice parc</p>
-                    <div class="mt-3 rounded-xl border border-slate-700 bg-slate-900 p-3">
-                        <div class="mb-2 h-3 w-20 rounded bg-slate-700"></div>
-                        <div class="grid gap-2">
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                        </div>
-                    </div>
-                </article>
-                <article class="rounded-2xl border border-slate-700 bg-slate-950/70 p-4">
-                    <p class="text-xs uppercase tracking-wider text-violet-300">Pharmacie</p>
-                    <div class="mt-3 rounded-xl border border-slate-700 bg-slate-900 p-3">
-                        <div class="mb-2 grid grid-cols-3 gap-2">
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                        </div>
-                        <div class="space-y-2">
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                            <div class="h-8 rounded border border-slate-700 bg-slate-800"></div>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <section id="architecture" class="mt-7 rounded-3xl border border-slate-700 bg-slate-900/60 p-6">
-            <h2 class="brand-font text-2xl font-bold text-white">Architecture technique</h2>
-            <div class="mt-4 grid gap-4 md:grid-cols-2">
-                <article class="rounded-xl border border-slate-700 bg-slate-800/50 p-4">
-                    <p class="text-sm font-bold text-white">Socle applicatif</p>
-                    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-300">
-                        <li>PHP 8.2+ en MVC leger</li>
-                        <li>MySQL / MariaDB</li>
-                        <li>Routing simple: <code>index.php?controller=X&action=Y</code></li>
-                        <li>Deployment local (XAMPP) ou Docker</li>
-                    </ul>
-                </article>
-                <article class="rounded-xl border border-slate-700 bg-slate-800/50 p-4">
-                    <p class="text-sm font-bold text-white">Securite et ops</p>
-                    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-300">
-                        <li>Roles et permissions par caserne</li>
-                        <li>Audit securite des connexions</li>
-                        <li>Backup/restore CLI conf + data</li>
-                        <li>Healthcheck enrichi: db/smtp/version/timezone</li>
-                    </ul>
-                </article>
-            </div>
-        </section>
-
-        <section id="roadmap" class="mt-7 rounded-3xl border border-slate-700 bg-slate-900/60 p-6">
-            <h2 class="brand-font text-2xl font-bold text-white">Roadmap vers v1</h2>
-            <div class="mt-4 grid gap-3 md:grid-cols-3">
-                <div class="rounded-xl border border-emerald-500/40 bg-emerald-950/30 p-4">
-                    <p class="text-xs uppercase tracking-wider text-emerald-300">Securite</p>
-                    <p class="mt-2 text-sm text-slate-200">Etancheite multi-casernes, audit connexion, politique MDP et controle session.</p>
+            <?php foreach ([
+                ['coverage','Couverture des v&eacute;rifications','Chaque poste et chaque cr&eacute;neau comptent. Les gardes de 24 h couvrent le matin et le soir.'],
+                ['anomalies','Suivi des anomalies','Les remont&eacute;es terrain et l&rsquo;historique de traitement restent r&eacute;unis sur la fiche.'],
+                ['pharmacy','Stock pharmacie','Le stock disponible, les articles &agrave; surveiller et les r&eacute;ceptions sont accessibles au m&ecirc;me endroit.'],
+            ] as [$id,$title,$text]): ?>
+                <div id="panel-<?= $id ?>" class="showcase-panel" role="tabpanel" aria-labelledby="tab-<?= $id ?>" <?= $id !== 'coverage' ? 'hidden' : '' ?>>
+                    <figure><button type="button" class="showcase-image" data-preview="<?= $id ?>" aria-label="Agrandir : <?= $title ?>" title="Agrandir l apercu"><img src="/assets/showcase/<?= $id ?>.png" width="1200" height="900" alt="<?= $title ?> dans VerifApp, avec des donnees fictives" loading="lazy"><span class="image-expand"><img src="/assets/icons/maximize-2.svg" width="18" height="18" alt=""></span></button><figcaption><h3><?= $title ?></h3><p><?= $text ?></p></figcaption></figure>
                 </div>
-                <div class="rounded-xl border border-cyan-500/40 bg-cyan-950/30 p-4">
-                    <p class="text-xs uppercase tracking-wider text-cyan-300">Terrain</p>
-                    <p class="mt-2 text-sm text-slate-200">UX mobile rapide, QR stabilises et workflows verif/pharmacie/inventaire valides.</p>
-                </div>
-                <div class="rounded-xl border border-amber-500/40 bg-amber-950/30 p-4">
-                    <p class="text-xs uppercase tracking-wider text-amber-300">Operations</p>
-                    <p class="mt-2 text-sm text-slate-200">Runbooks, onboarding caserne, migration/rollback documentes et testes.</p>
-                </div>
-            </div>
-        </section>
-
-        <footer class="mt-8 rounded-2xl border border-slate-700/80 bg-slate-950/55 p-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <p class="brand-font text-sm font-bold text-slate-100">VerifApp</p>
-                    <p class="text-sm text-slate-400">Open source pour verification engins, anomalies et pharmacie en caserne.</p>
-                </div>
-                <div class="flex flex-wrap gap-2 text-sm font-semibold">
-                    <a href="https://github.com/grandpurs45/VerifApp" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-600 px-3 py-2 text-slate-200 hover:bg-slate-800">GitHub</a>
-                    <a href="https://github.com/grandpurs45/VerifApp#readme" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-600 px-3 py-2 text-slate-200 hover:bg-slate-800">README</a>
-                    <a href="/index.php?controller=home&action=features" class="rounded-lg border border-slate-600 px-3 py-2 text-slate-200 hover:bg-slate-800">Fonctionnalites avancees</a>
-                </div>
-            </div>
-        </footer>
-    </main>
-</body>
-</html>
+            <?php endforeach; ?>
+            <noscript><p class="section-note">Aper&ccedil;us : <a href="/assets/showcase/coverage.png">V&eacute;rifications</a> &middot; <a href="/assets/showcase/anomalies.png">Anomalies</a> &middot; <a href="/assets/showcase/pharmacy.png">Pharmacie</a></p></noscript>
+        </div>
+    </section>
+    <section id="projet" class="project-section project-width project-foundation">
+        <div><p class="project-eyebrow">Un projet &agrave; h&eacute;berger chez vous</p><h2>Votre instance.<br>Vos casernes. Vos donn&eacute;es.</h2><p class="foundation-copy">VerifApp r&eacute;unit plusieurs casernes sur une m&ecirc;me instance, avec des r&ocirc;les, des droits et des param&egrave;tres propres &agrave; chacune.</p><a class="project-text-link" href="https://github.com/grandpurs45/VerifApp#readme" target="_blank" rel="noopener noreferrer">Consulter la documentation <img src="/assets/icons/arrow-up-right.svg" width="18" height="18" alt=""></a></div>
+        <dl class="foundation-list"><div><dt>Terrain &amp; gestion</dt><dd>Une interface mobile pour les &eacute;quipes, un espace gestionnaire pour le suivi.</dd></div><div><dt>Droits &amp; tra&ccedil;abilit&eacute;</dt><dd>Permissions par caserne, journaux de connexion et ouvertures QR s&eacute;par&eacute;s.</dd></div><div><dt>Un socle accessible</dt><dd>PHP, MariaDB / MySQL et Docker. Sauvegardes, migrations et mise &agrave; jour document&eacute;es.</dd></div></dl>
+    </section>
+    <section id="roadmap" class="project-development">
+        <div class="project-width project-section"><div class="section-heading"><div><p class="project-eyebrow">Le projet continue</p><h2>Construit &agrave; partir des retours du terrain.</h2></div><span class="project-version">v<?= htmlspecialchars($appVersion, ENT_QUOTES, 'UTF-8') ?></span></div><div class="development-grid"><p>Les &eacute;volutions portent sur la fiabilit&eacute; des saisies, la lisibilit&eacute; du suivi et la tra&ccedil;abilit&eacute; des actions. Les prochaines pistes sont suivies dans la roadmap du d&eacute;p&ocirc;t.</p><div class="project-actions"><a class="project-button primary" href="https://github.com/grandpurs45/VerifApp/blob/main/docs/ROADMAP.md" target="_blank" rel="noopener noreferrer">Voir la roadmap <img src="/assets/icons/arrow-up-right.svg" alt="" width="18" height="18"></a><a class="project-text-link" href="https://github.com/grandpurs45/VerifApp/releases" target="_blank" rel="noopener noreferrer">Notes de version</a></div></div></div>
+    </section>
+</main>
+<dialog id="project-preview" aria-labelledby="preview-title"><div class="preview-toolbar"><h2 id="preview-title">Aper&ccedil;u VerifApp</h2><button type="button" class="project-icon-button" data-close-preview aria-label="Fermer l apercu" title="Fermer"><img src="/assets/icons/x.svg" width="22" height="22" alt=""></button></div><img id="preview-image" alt=""><p>Interface VerifApp &middot; Donn&eacute;es de d&eacute;monstration</p></dialog>
+<?php require __DIR__.'/partials/project_footer.php'; ?>

@@ -22,7 +22,7 @@ namespace {
     if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
     require dirname(__DIR__).'/app/Core/Autoloader.php';
     \App\Core\Autoloader::register();
-    final class CapturedSliderSubmission extends RuntimeException {
+    final class CapturedSliderSubmission extends Exception {
         public function __construct(public array $lines) { parent::__construct('captured'); }
     }
     $cases=['missing'=>null,'blank'=>'','negative'=>'-10','outside'=>'310','off_step'=>'17','fraction'=>'12.5','zero'=>'0','low'=>'30','limit'=>'50','valid'=>'180','high'=>'300','limit_exclusive'=>'50','above_exclusive'=>'60'];
@@ -41,7 +41,7 @@ namespace {
     if (!array_key_exists($name,$cases)) exit(1);
     $_SESSION=['field_caserne_id'=>1];
     $_SERVER['REQUEST_METHOD']='POST';
-    $_POST=['vehicle_id'=>1,'poste_id'=>1,'agent'=>'QA','_submission_key'=>str_repeat('a',64),'valeurs'=>$cases[$name]===null?[]:['1'=>$cases[$name]]];
+    $_POST=['vehicle_id'=>1,'poste_id'=>1,'agent'=>'QA','garde_type'=>'12h_jour','_submission_key'=>str_repeat('a',64),'valeurs'=>$cases[$name]===null?[]:['1'=>$cases[$name]]];
     $captured=null;
     register_shutdown_function(static function () use (&$captured,$name,$cases): void {
         $valid=in_array($name,['zero','low','limit','valid','high','limit_exclusive','above_exclusive'],true);

@@ -17,6 +17,7 @@ final class VerificationRepository
     private ?bool $valeurSaisieColumnExists = null;
     private ?bool $zoneOrderColumnExists = null;
     private ?bool $guardDurationColumnExists = null;
+    private ?bool $guardSlotSchema = null;
     private ?bool $anomalyOccurrencesTableExists = null;
     private array $lastAnomalyReports = [];
     private ?bool $submissionSchema = null;
@@ -44,9 +45,12 @@ final class VerificationRepository
         int $guardDurationHours,
         ?string $globalComment,
         array $lines,
-        ?string $submissionKey = null
+        ?string $submissionKey = null,
+        ?string $guardSlot = null
     ): int {
         $connection = Database::getConnection();
+        if ($guardSlot !== null && (!in_array($guardSlot, ['jour','nuit'], true) || $guardDurationHours !== 12)) throw new \InvalidArgumentException('Garde invalide.');
+        if ($guardSlot !== null && !$this->hasGuardSlotSchema()) throw new \RuntimeException('Migration 048 requise pour le choix jour/nuit.');
         $hasNok = false;
         $this->lastAnomalyReports = [];
         $this->submissionReplayed = false;
@@ -56,7 +60,9 @@ final class VerificationRepository
             if (!$this->hasSubmissionSchema()) throw new \RuntimeException('Migration 045 requise pour enregistrer les verifications.');
             $sortedLines = $lines;
             usort($sortedLines, static fn(array $a, array $b): int => (int)$a['controle_id'] <=> (int)$b['controle_id']);
-            $submissionHash = hash('sha256', json_encode([$caserneId, $vehicleId, $posteId, $utilisateurId, $agent, $guardDurationHours === 24 ? 24 : 12, $globalComment, $sortedLines], JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION));
+            $payload = [$caserneId, $vehicleId, $posteId, $utilisateurId, $agent, $guardDurationHours === 24 ? 24 : 12, $globalComment, $sortedLines];
+            if ($guardSlot !== null) $payload[] = $guardSlot;
+            $submissionHash = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION));
         }
 
         foreach ($lines as $line) {
@@ -109,6 +115,9 @@ final class VerificationRepository
                 $columns .= ', garde_duree_heures';
                 $values .= ', :garde_duree_heures';
                 $params['garde_duree_heures'] = $guardDurationHours;
+            }
+            if ($guardSlot !== null) {
+                $columns .= ', garde_creneau'; $values .= ', :garde_creneau'; $params['garde_creneau'] = $guardSlot;
             }
 
             $verificationStatement = $connection->prepare(
@@ -376,6 +385,8 @@ final class VerificationRepository
             ? 'v.garde_duree_heures'
             : '12 AS garde_duree_heures';
         $guardDurationGroup = $this->hasGuardDurationColumn() ? ', v.garde_duree_heures' : '';
+        $guardSlotSelect = $this->hasGuardSlotSchema() ? 'v.garde_creneau' : 'NULL AS garde_creneau';
+        $guardSlotGroup = $this->hasGuardSlotSchema() ? ', v.garde_creneau' : '';
 
         $sql = '
             SELECT
@@ -383,6 +394,7 @@ final class VerificationRepository
                 v.date_heure,
                 ' . $agentSelect . ',
                 ' . $guardDurationSelect . ',
+                ' . $guardSlotSelect . ',
                 v.statut_global,
                 v.commentaire_global,
                 veh.nom AS vehicule_nom,
@@ -401,7 +413,7 @@ final class VerificationRepository
                 v.id,
                 v.date_heure,
                 ' . ($withUser ? 'COALESCE(u.nom, v.agent)' : 'v.agent') . '
-                ' . $guardDurationGroup . ',
+                ' . $guardDurationGroup . $guardSlotGroup . ',
                 v.statut_global,
                 v.commentaire_global,
                 veh.nom,
@@ -437,6 +449,8 @@ final class VerificationRepository
                 v.date_heure,
                 ' . $agentSelect . ',
                 ' . $guardDurationSelect . ',
+                ' . ($this->hasGuardSlotSchema() ? 'v.garde_creneau' : 'NULL AS garde_creneau') . ',
+                ' . ($this->hasSubmissionSchema() ? 'v.submission_key' : 'NULL AS submission_key') . ',
                 v.statut_global,
                 v.commentaire_global,
                 veh.nom AS vehicule_nom,
@@ -603,6 +617,7 @@ final class VerificationRepository
         $daysElapsed = (int) $monthStart->diff($today)->days;
         $monthSlotsExpected = max(0, $daysElapsed * 2);
         $guardDurationSql = $this->hasGuardDurationColumn() ? 'v.garde_duree_heures' : '12';
+        $guardSlotSql = $this->hasGuardSlotSchema() ? 'v.garde_creneau' : 'NULL';
         $coverageSql = '
             SELECT COUNT(DISTINCT CONCAT(DATE(v.date_heure), \'|\', slots.creneau))
             FROM verifications v
@@ -613,6 +628,8 @@ final class VerificationRepository
             ) slots
                 ON ' . $guardDurationSql . ' = 24
                 OR slots.creneau = CASE
+                    WHEN ' . $guardSlotSql . ' = \'jour\' THEN \'matin\'
+                    WHEN ' . $guardSlotSql . ' = \'nuit\' THEN \'soir\'
                     WHEN HOUR(v.date_heure) < :coverage_evening_start_hour THEN \'matin\'
                     ELSE \'soir\'
                 END
@@ -676,6 +693,7 @@ final class VerificationRepository
         }
 
         $guardDurationSql = $this->hasGuardDurationColumn() ? 'v.garde_duree_heures' : '12';
+        $guardSlotSql = $this->hasGuardSlotSchema() ? 'v.garde_creneau' : 'NULL';
         $sql = '
             SELECT
                 monthly_stats.jour,
@@ -696,6 +714,8 @@ final class VerificationRepository
                 ) slots
                     ON ' . $guardDurationSql . ' = 24
                     OR slots.creneau = CASE
+                        WHEN ' . $guardSlotSql . ' = \'jour\' THEN \'matin\'
+                        WHEN ' . $guardSlotSql . ' = \'nuit\' THEN \'soir\'
                         WHEN HOUR(v.date_heure) < :evening_start_hour_a THEN \'matin\'
                         ELSE \'soir\'
                     END
@@ -770,6 +790,7 @@ final class VerificationRepository
         }
 
         $guardDurationSql = $this->hasGuardDurationColumn() ? 'v.garde_duree_heures' : '12';
+        $guardSlotSql = $this->hasGuardSlotSchema() ? 'v.garde_creneau' : 'NULL';
         // Control IDs survive vehicle type changes; resolve only an unambiguous current poste.
         $sql = '
             SELECT
@@ -782,17 +803,20 @@ final class VerificationRepository
                 SUM(CASE WHEN coverage.statut_global = \'non_conforme\' THEN 1 ELSE 0 END) AS non_conformes,
                 MAX(CASE
                     WHEN coverage.garde_duree_heures = 24
-                      OR HOUR(coverage.date_heure) < :evening_start_hour_morning
+                      OR coverage.garde_creneau = \'jour\'
+                      OR (coverage.garde_creneau IS NULL AND HOUR(coverage.date_heure) < :evening_start_hour_morning)
                     THEN 1 ELSE 0
                 END) AS morning_covered,
                 MAX(CASE
                     WHEN coverage.garde_duree_heures = 24
-                      OR HOUR(coverage.date_heure) >= :evening_start_hour_evening
+                      OR coverage.garde_creneau = \'nuit\'
+                      OR (coverage.garde_creneau IS NULL AND HOUR(coverage.date_heure) >= :evening_start_hour_evening)
                     THEN 1 ELSE 0
                 END) AS evening_covered
             FROM (
                 SELECT v.date_heure, v.vehicule_id, v.statut_global, v.poste_id AS historical_poste_id,
                     ' . $guardDurationSql . ' AS garde_duree_heures,
+                    ' . $guardSlotSql . ' AS garde_creneau,
                     COALESCE((
                         SELECT CASE WHEN COUNT(DISTINCT current_poste.id) = 1 THEN MIN(current_poste.id) ELSE NULL END
                         FROM verification_lignes vl
@@ -1062,6 +1086,16 @@ final class VerificationRepository
         }
 
         return $this->guardDurationColumnExists;
+    }
+
+    private function hasGuardSlotSchema(): bool
+    {
+        if ($this->guardSlotSchema !== null) return $this->guardSlotSchema;
+        $db = Database::getConnection();
+        if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+            return $this->guardSlotSchema = in_array('garde_creneau', $db->query('PRAGMA table_info(verifications)')->fetchAll(PDO::FETCH_COLUMN, 1), true);
+        }
+        return $this->guardSlotSchema = $db->query("SHOW COLUMNS FROM verifications LIKE 'garde_creneau'")->fetchColumn() !== false;
     }
 
     private function hasControleInputSchema(): bool

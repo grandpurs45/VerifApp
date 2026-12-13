@@ -76,7 +76,8 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
     <p>
         L objectif est exprime en creneaux par poste: journee, ou matin et soir selon le vehicule.
         En mode matin et soir, une verification en garde de 24 h couvre 2 creneaux; une garde de 12 h en couvre 1
-        (soir a partir de <?= (int) $verificationEveningHour ?> h). Chaque formulaire compte pour une seule verification enregistree.
+        selon le choix jour/nuit. Pour les anciennes saisies sans ce choix, le soir commence a <?= (int) $verificationEveningHour ?> h.
+        Chaque formulaire compte pour une seule verification enregistree.
     </p>
     <details class="mt-2">
         <summary class="cursor-pointer font-semibold text-slate-900">
