@@ -1,4 +1,4 @@
-# Guide Admin VerifApp (v1.9)
+# Guide Admin VerifApp (v1.12)
 
 Ce guide cible les administrateurs plateforme et caserne.
 
@@ -40,6 +40,16 @@ Si le type change, les materiels sont rattaches aux postes equivalents du type c
 Pour un vehicule deja converti dont les postes copies automatiquement portent encore l ancien suffixe, reenregistrer le meme type et le meme indicatif depuis sa fiche apres installation du correctif. Le rattachement du materiel est repare pour ce vehicule uniquement; les postes historiques ne sont pas renommes.
 La couverture mensuelle rattache les anciens postes aux postes actuels a partir du materiel conserve dans les lignes de verification. Les creneaux sont fusionnes sans doublon, avec prise en compte des gardes de 24 h. Si le materiel d une ancienne verification est reparti entre plusieurs postes actuels, aucune equivalence n est inventee.
 Le nom doit rester unique pour ce type dans la caserne. En cas de refus, les champs saisis sont conserves.
+
+### Repartition du materiel par poste
+
+La fiche vehicule et la configuration zones/materiel affichent le nombre de
+materiels a verifier pour chaque poste. Les lignes actives et inactives sont
+separees; les postes sans materiel restent visibles avec zero.
+Une ligne de materiel compte pour un controle, quelle que soit sa quantite
+attendue. Les affectations a un poste absent de la configuration courante sont
+signalees plutot que masquees. Ce recapitulatif est en lecture seule et ne
+modifie ni les controles ni les statistiques de couverture.
 
 ### Mesures avec curseur
 

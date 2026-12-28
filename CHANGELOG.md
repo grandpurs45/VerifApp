@@ -9,6 +9,11 @@ Le format suit Keep a Changelog et Semantic Versioning.
 ### Added
 - Rien pour le moment.
 
+## [1.12.0] - 2026-12-28
+
+### Added
+- Fiche et configuration vehicule: repartition des materiels par poste de verification, avec nombre de controles actifs et materiels inactifs separes, postes vides inclus et affectations hors configuration signalees. Une ligne compte pour un controle sans cumul des quantites attendues; aucun changement des statistiques de couverture.
+
 ## [1.11.1] - 2026-12-13
 
 ### Fixed

@@ -2,7 +2,7 @@
 
 Application web de verification materielle en caserne, orientee smartphone terrain et backoffice gestionnaire.
 
-Version courante: `v1.11.1` (voir fichier `VERSION`).
+Version courante: `v1.12.0` (voir fichier `VERSION`).
 
 ## Sommaire
 - Objectif
@@ -28,6 +28,7 @@ VerifApp permet de:
 - Tracer qui a verifie, quand, et avec quel resultat.
 - Ouvrir automatiquement des anomalies sur les points non conformes.
 - Piloter le parc (types, vehicules, zones, materiel) via backoffice.
+- Comparer la repartition des materiels a verifier entre les postes d un engin, avec les inactifs separes et les postes vides visibles.
 
 ## Fonctionnalites principales
 - Verification terrain mobile:
@@ -249,7 +250,7 @@ Comportement:
 - Reset admin dev:
   - `php scripts/reset-admin-dev.php`
 - Release PowerShell:
-  - `./scripts/release.ps1 -Version 1.11.1`
+  - `./scripts/release.ps1 -Version 1.12.0`
 - Packaging release:
   - `./scripts/package-release.ps1`
 
@@ -298,6 +299,12 @@ Comportement:
 - Tous les vehicules existants restent en mode `1 fois par jour` apres migration.
 - Depuis la fiche de chaque vehicule concerne, choisir `Matin et soir` pour exiger deux couvertures par poste.
 - Dans `Administration > Parametres notifications`, regler le seuil de rappel des anomalies connues.
+
+### Mise a niveau vers v1.12.0
+- Utiliser `bash scripts/update-production.sh --ref v1.12.0 --yes`. Aucune nouvelle migration par rapport a v1.11.1.
+- Depuis `Verifications > Configuration > Vehicules & materiel`, ouvrir la fiche d un engin ou sa configuration zones/materiel: le tableau `Repartition des materiels par poste` indique les controles actifs, les inactifs et les totaux.
+- Une ligne de materiel compte pour un controle, sans additionner sa quantite attendue. Les postes vides restent visibles avec zero; les affectations hors configuration sont signalees.
+- Cette vue est en lecture seule: elle ne change pas les affectations, les gardes, la couverture historique ou actuelle, ni la protection anti-envoi multiple. Test dedie: `php tests/vehicle_check_distribution.php`.
 
 ### Mise a niveau vers v1.11.1
 - Utiliser `bash scripts/update-production.sh --ref v1.11.1 --yes`. Aucune nouvelle migration par rapport a v1.11.0 et aucune reecriture de l historique.

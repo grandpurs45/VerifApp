@@ -206,6 +206,7 @@ final class ManagerAssetController
         $identityDraft = $_SESSION['vehicle_identity_draft'][$vehicleId] ?? null;
         unset($_SESSION['vehicle_identity_draft'][$vehicleId]);
         $vehicleControlesCount = count($controles);
+        $postes = (new PosteRepository())->findByTypeIdDetailed((int) ($vehicle['type_vehicule_id'] ?? 0), $caserneId);
         $notificationRepository = new NotificationRepository();
         $vehicleAnomalyRouting = $notificationRepository->readVehicleAnomalyRouting($caserneId, $vehicleId);
         $globalNotificationSettings = $notificationRepository->readAdminSettings($caserneId);

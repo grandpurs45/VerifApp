@@ -1,13 +1,23 @@
 # Roadmap VerifApp
 
-Mise a jour: 13 decembre 2026. Derniere version: **1.11.1**.
+Mise a jour: 28 decembre 2026. Derniere version: **1.12.0**.
 
 Cette roadmap distingue les fonctions livrees et les pistes non planifiees.
 Le [changelog](../CHANGELOG.md) reste la reference
 pour le contenu exact de chaque version. Aucune date ni version future n est
 engagee tant que son perimetre n a pas ete valide.
 
-## Derniere Livraison - v1.11.1
+## Derniere Livraison - v1.12.0
+
+- Repartition des materiels par poste dans la fiche et la configuration vehicule.
+- Controles actifs et materiels inactifs separes, totaux, postes vides visibles et
+  affectations hors configuration signalees.
+- Une ligne compte pour un controle, independamment de sa quantite attendue.
+- Consultation uniquement: aucune modification des gardes, statistiques,
+  affectations ou protections anti-envoi multiple. Pas de nouvelle migration.
+- Tests de comptage, isolation des vehicules/casernes, echappement et rendu mobile.
+
+## Livraison Precedente - v1.11.1
 
 - Rattrapage de couverture des anciens postes non reconnus apres changement de
   type, uniquement en cas de correspondance unique dans le meme engin/caserne.

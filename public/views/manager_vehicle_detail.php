@@ -172,6 +172,8 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
     </div>
 </section>
 
+<?php require __DIR__ . '/partials/vehicle_check_distribution.php'; ?>
+
 <section class="bg-white rounded-2xl shadow p-4 md:p-6">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-xl font-semibold">Zones de l engin</h2>

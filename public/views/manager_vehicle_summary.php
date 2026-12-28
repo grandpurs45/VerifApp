@@ -143,6 +143,8 @@ require __DIR__ . '/partials/backoffice_shell_top.php';
     </form>
 </section>
 
+<?php require __DIR__ . '/partials/vehicle_check_distribution.php'; ?>
+
 <section class="bg-white rounded-2xl shadow p-4 md:p-6">
     <div>
         <h2 class="text-lg font-bold text-slate-900">Destinataires des anomalies</h2>
